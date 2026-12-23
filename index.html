@@ -1523,6 +1523,24 @@
       color: var(--success);
       border: 1px solid rgba(61, 214, 140, 0.35);
     }
+    .auth-card .auth-forgot {
+      margin-top: 0.6rem;
+      text-align: right;
+      font-size: 0.82rem;
+    }
+    .auth-card .auth-forgot button {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+    }
+    .auth-card .auth-forgot button:hover {
+      color: #7aa2f7;
+      background: var(--accent-soft);
+    }
     .otp-inputs {
       display: flex;
       gap: 0.45rem;
@@ -1820,6 +1838,96 @@
     }
     .instr-list li:last-child { border-bottom: none; }
     .instr-list .meta { color: var(--text-dim); font-size: 0.72rem; }
+    /* ── Module switcher (segmented control) ── */
+    .module-nav {
+      display: inline-flex;
+      align-items: stretch;
+      padding: 0.15rem;
+      gap: 0.12rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      flex-shrink: 1;
+      min-width: 0;
+      max-width: min(36rem, 48vw);
+    }
+    .module-nav button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .module-nav button:hover { color: var(--text); }
+    .module-nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.4);
+    }
+    .module-nav button[hidden] { display: none !important; }
+    @media (max-width: 1100px) {
+      .module-nav { max-width: min(28rem, 42vw); }
+      .module-nav button { font-size: 0.65rem; padding: 0.3rem 0.5rem; }
+    }
+    @media (max-width: 720px) {
+      .module-nav { max-width: none; order: 3; flex-basis: 100%; justify-content: center; }
+      .header { flex-wrap: wrap; }
+    }
+
+    /* Instructions as in-app module panel (not modal) */
+    #module-instructions {
+      display: none;
+      grid-column: 1 / -1;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1.25rem 1.5rem 1.5rem;
+      overflow-y: auto;
+      min-height: 0;
+      background: var(--bg);
+    }
+    #module-instructions h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .app.module-instructions {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+    .app.module-instructions #overall-progress,
+    .app.module-instructions #sidebar,
+    .app.module-instructions #main,
+    .app.module-instructions #lineup,
+    .app.module-instructions .mobile-nav {
+      display: none !important;
+    }
+    .app.module-instructions #module-instructions {
+      display: flex;
+    }
+    .app.module-instructions #instructions-form-wrap {
+      max-height: min(70vh, 36rem);
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+    .app.module-instructions .instr-list {
+      max-height: min(55vh, 28rem);
+    }
+    /* Emphasize Hardware / Software tabs in hwsw module */
+    .app.module-hwsw .section-tabs [data-section-filter="hardware"],
+    .app.module-hwsw .section-tabs [data-section-filter="software"] {
+      font-weight: 750;
+    }
+    .app.module-hwsw .section-tabs [data-section-filter="hardware"].active,
+    .app.module-hwsw .section-tabs [data-section-filter="software"].active {
+      box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.35);
+    }
+
     #instructions-modal.modal-wide { max-width: 52rem; width: min(52rem, 96vw); }
     #instructions-form-wrap { max-height: 65vh; overflow-y: auto; padding-right: 0.25rem; }
 
@@ -2081,9 +2189,51 @@
           </div>
           <button type="submit" class="btn btn-primary btn-block" id="btn-signin">Sign in</button>
         </form>
+        <p class="auth-forgot">
+          <button type="button" id="goto-forgot">Forgot password?</button>
+        </p>
         <p class="auth-switch">
           New here?
           <button type="button" id="goto-signup">Create an account</button>
+        </p>
+      </div>
+
+      <!-- Forgot password -->
+      <div id="auth-view-forgot" hidden>
+        <h2>Forgot password</h2>
+        <p class="auth-lead">Enter your account email and we will send you a link to set a new password.</p>
+        <form id="form-forgot" autocomplete="on">
+          <div class="form-group">
+            <label for="forgot-email">Email</label>
+            <input id="forgot-email" name="email" type="email" required autocomplete="username" maxlength="254" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-forgot">Send reset link</button>
+        </form>
+        <p class="auth-switch">
+          Remembered it?
+          <button type="button" id="goto-signin-from-forgot">Back to sign in</button>
+        </p>
+      </div>
+
+      <!-- Set new password (after opening a reset link) -->
+      <div id="auth-view-reset" hidden>
+        <h2>Set a new password</h2>
+        <p class="auth-lead" id="reset-lead">Choose a new password for your Checklist Hub account (at least 6 characters).</p>
+        <form id="form-reset" autocomplete="on">
+          <div class="form-group">
+            <label for="reset-password">New password</label>
+            <input id="reset-password" name="new-password" type="password" required autocomplete="new-password" minlength="6" maxlength="72" />
+          </div>
+          <div class="form-group">
+            <label for="reset-password2">Confirm password</label>
+            <input id="reset-password2" name="confirm-password" type="password" required autocomplete="new-password" minlength="6" maxlength="72" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-reset-password">Save new password</button>
+        </form>
+        <p class="auth-switch">
+          <button type="button" id="goto-forgot-from-reset">Request a new reset link</button>
+          ·
+          <button type="button" id="goto-signin-from-reset">Back to sign in</button>
         </p>
       </div>
 
@@ -2168,6 +2318,11 @@
           <button type="button" class="header-fullname" id="header-fullname" hidden title="Edit your Profile" aria-label="Edit your Profile"></button>
         </span>
       </h1>
+      <nav class="module-nav" id="module-nav" aria-label="Checklist Hub modules">
+        <button type="button" data-module="hwsw" title="Hardware & Software Checklist">Hardware &amp; Software</button>
+        <button type="button" data-module="instructions" id="module-tab-instructions" title="Implementation Instructions (Travel Order / Client Itinerary)" hidden>Instructions</button>
+        <button type="button" data-module="implementation" class="active" title="Implementation Checklist — assign, execute, lineup">Implementation Checklist</button>
+      </nav>
       <div class="header-actions">
         <span class="sync-status syncing" id="sync-status" title="Connecting…">
           <span class="dot" aria-hidden="true"></span>
@@ -2176,8 +2331,8 @@
         <button type="button" class="btn btn-ghost btn-sm" id="btn-audit-log" title="View your audit log">
           Audit log
         </button>
-        <span class="header-workflow" id="header-workflow" title="Group workflow">Sales → Instructions · Helpdesk → Assign · Implementation → Execute</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-instructions" title="Implementation Instructions (Travel Order / Client Itinerary)" hidden>
+        <span class="header-workflow" id="header-workflow" title="Active module">Implementation Checklist</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-instructions" title="Open Instructions module" hidden>
           Instructions
         </button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-setup" title="Manage Company / Client / Branch / Software masters" hidden>
@@ -2194,6 +2349,7 @@
         </button>
         <div class="header-user" id="header-user" hidden>
           <span class="role-badge user" id="user-role-badge" title="Your role">User</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-change-password" title="Change your password">Change password</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-signout" title="Sign out">Sign out</button>
         </div>
       </div>
@@ -2232,6 +2388,37 @@
       <p class="lineup-hint">Open checklist items sorted by priority, then due date. Drag to reorder your “what next” queue.</p>
       <ul class="lineup-list" id="lineup-list"></ul>
     </aside>
+
+    <!-- Module: Implementation Instructions (in-app panel) -->
+    <section class="module-panel" id="module-instructions" hidden aria-labelledby="instructions-title">
+      <div id="instructions-modal">
+        <h3 id="instructions-title">Implementation Instructions</h3>
+        <p class="workflow-hint">Travel Order / Client Itinerary — created by Sales. Checklists can link to an instruction later. Helpdesk assigns; Implementation Team executes.</p>
+        <div class="admin-tabs" role="tablist" id="instructions-tabs">
+          <button type="button" class="active" data-instr-tab="list">List</button>
+          <button type="button" data-instr-tab="form" id="instr-tab-form">New / Edit</button>
+        </div>
+        <div id="instructions-panel-list" class="admin-section active">
+          <div class="admin-row">
+            <button type="button" class="btn btn-primary btn-sm" id="instr-new">+ New instruction</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="instr-refresh">Refresh</button>
+          </div>
+          <ul class="instr-list" id="instructions-list"></ul>
+        </div>
+        <div id="instructions-panel-form" class="admin-section">
+          <div id="instructions-form-wrap">
+            <!-- filled by JS -->
+          </div>
+          <div class="modal-actions" style="margin-top:0.75rem">
+            <button type="button" class="btn btn-ghost" id="instr-form-cancel">Back to list</button>
+            <button type="button" class="btn btn-primary" id="instr-form-save">Save instruction</button>
+          </div>
+        </div>
+        <div class="modal-actions" id="instructions-list-actions">
+          <button type="button" class="btn btn-ghost" id="instructions-close">Back to Checklist</button>
+        </div>
+      </div>
+    </section>
 
     <nav class="mobile-nav" aria-label="Views">
       <button type="button" data-pane="sidebar" id="nav-projects">Implementations</button>
@@ -2291,6 +2478,34 @@
     </div>
   </div>
 
+  <!-- Change password (signed-in users, any role) -->
+  <div class="modal-backdrop" id="change-password-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="change-password-title">
+    <div class="modal" id="change-password-modal">
+      <h3 id="change-password-title">Change password</h3>
+      <div id="change-password-msg" class="auth-msg" role="alert"></div>
+      <form id="form-change-password" autocomplete="on">
+        <input type="email" id="change-password-username" name="username" autocomplete="username" hidden aria-hidden="true" tabindex="-1" />
+        <div class="form-group">
+          <label for="change-password-current">Current password</label>
+          <input id="change-password-current" name="current-password" type="password" required autocomplete="current-password" maxlength="72" />
+        </div>
+        <div class="form-group">
+          <label for="change-password-new">New password</label>
+          <input id="change-password-new" name="new-password" type="password" required autocomplete="new-password" minlength="6" maxlength="72" />
+        </div>
+        <div class="form-group">
+          <label for="change-password-confirm">Confirm new password</label>
+          <input id="change-password-confirm" name="confirm-password" type="password" required autocomplete="new-password" minlength="6" maxlength="72" />
+        </div>
+        <p class="field-hint">Use 6 to 72 characters. You will stay signed in after changing your password.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="change-password-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="change-password-save">Change password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Audit log -->
   <div class="modal-backdrop" id="audit-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="audit-title">
     <div class="modal modal-wide" id="audit-modal">
@@ -2303,36 +2518,8 @@
     </div>
   </div>
 
-  <!-- Implementation Instructions (Sales / create capability) -->
-  <div class="modal-backdrop" id="instructions-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="instructions-title">
-    <div class="modal modal-wide" id="instructions-modal">
-      <h3 id="instructions-title">Implementation Instructions</h3>
-      <p class="workflow-hint">Travel Order / Client Itinerary — created by Sales. Checklists can link to an instruction later. Helpdesk assigns; Implementation Team executes.</p>
-      <div class="admin-tabs" role="tablist" id="instructions-tabs">
-        <button type="button" class="active" data-instr-tab="list">List</button>
-        <button type="button" data-instr-tab="form" id="instr-tab-form">New / Edit</button>
-      </div>
-      <div id="instructions-panel-list" class="admin-section active">
-        <div class="admin-row">
-          <button type="button" class="btn btn-primary btn-sm" id="instr-new">+ New instruction</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="instr-refresh">Refresh</button>
-        </div>
-        <ul class="instr-list" id="instructions-list"></ul>
-      </div>
-      <div id="instructions-panel-form" class="admin-section">
-        <div id="instructions-form-wrap">
-          <!-- filled by JS -->
-        </div>
-        <div class="modal-actions" style="margin-top:0.75rem">
-          <button type="button" class="btn btn-ghost" id="instr-form-cancel">Back to list</button>
-          <button type="button" class="btn btn-primary" id="instr-form-save">Save instruction</button>
-        </div>
-      </div>
-      <div class="modal-actions" id="instructions-list-actions">
-        <button type="button" class="btn btn-primary" id="instructions-close">Close</button>
-      </div>
-    </div>
-  </div>
+  <!-- Legacy stub: Instructions live in #module-instructions (in-app panel). Kept for Escape/legacy checks. -->
+  <div class="modal-backdrop" id="instructions-backdrop" hidden aria-hidden="true"></div>
 
   <!-- Groups / admin (super users) -->
   <div class="modal-backdrop" id="admin-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
@@ -2508,7 +2695,7 @@
 
   // ── Auth state ──
   let session = null;
-  let authView = 'signin'; // signin | signup | otp
+  let authView = 'signin'; // signin | signup | otp | forgot | reset
   let pendingOtpEmail = '';
   let pendingOtpType = 'signup'; // signup | email
   /** @type {{ full_name: string, gender: string, birthday: string }|null} */
@@ -2723,6 +2910,10 @@
     document.getElementById('auth-view-signin').hidden = view !== 'signin';
     document.getElementById('auth-view-signup').hidden = view !== 'signup';
     document.getElementById('auth-view-otp').hidden = view !== 'otp';
+    const forgotView = document.getElementById('auth-view-forgot');
+    const resetView = document.getElementById('auth-view-reset');
+    if (forgotView) forgotView.hidden = view !== 'forgot';
+    if (resetView) resetView.hidden = view !== 'reset';
     if (view === 'otp') {
       document.getElementById('otp-email-display').textContent = pendingOtpEmail || '';
       const inputs = document.querySelectorAll('#otp-inputs input');
@@ -2747,7 +2938,7 @@
   });
 
   function setAuthFormsEnabled(enabled, waitingMsg) {
-    const ids = ['btn-signin', 'btn-signup', 'btn-verify-otp', 'btn-resend-otp'];
+    const ids = ['btn-signin', 'btn-signup', 'btn-verify-otp', 'btn-resend-otp', 'btn-forgot', 'btn-reset-password'];
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -2984,13 +3175,82 @@
     return { handled: false, session: null };
   }
 
+  // ── Password reset (Forgot password) ──
+  const RECOVERY_FLAG_KEY = 'checklistHub.passwordRecovery';
+  const AUTH_REDIRECT_URL = 'https://leohrkcac.github.io/checklist-hub/';
+  // Declared later (after the auth callback helpers); hoisted here for bootAppForSession.
+  let recoverySessionMissing = false;
+  let pendingPostSignOutMsg = null;
+  // Snapshot the callback BEFORE supabase-js (detectSessionInUrl) can consume and scrub it.
+  const initialAuthCallback = parseAuthCallbackFromUrl();
+  const initialCallbackIsRecovery = initialAuthCallback.type === 'recovery';
+  let passwordRecoveryActive = readRecoveryFlag() || initialCallbackIsRecovery;
+
+  function readRecoveryFlag() {
+    try { return sessionStorage.getItem(RECOVERY_FLAG_KEY) === '1'; } catch (_) { return false; }
+  }
+  function setRecoveryFlag(on) {
+    try {
+      if (on) sessionStorage.setItem(RECOVERY_FLAG_KEY, '1');
+      else sessionStorage.removeItem(RECOVERY_FLAG_KEY);
+    } catch (_) {}
+  }
+
+  function recoveryRedirectUrl() {
+    // Same target as the signup emailRedirectTo (GitHub Pages).
+    return AUTH_REDIRECT_URL;
+  }
+
+  function showRecoveryView(missingSession) {
+    passwordRecoveryActive = true;
+    recoverySessionMissing = !!missingSession;
+    setRecoveryFlag(true);
+    document.body.classList.add('auth-only');
+    const app = document.getElementById('app');
+    if (app) app.hidden = true;
+    const hu = document.getElementById('header-user');
+    if (hu) hu.hidden = true;
+    const form = document.getElementById('form-reset');
+    if (form) form.hidden = !!missingSession;
+    showAuthView('reset');
+    if (missingSession) {
+      setAuthMsg('This password reset link is invalid or has expired, or it was opened in a different browser. Please request a new reset link.', 'error');
+    } else {
+      setAuthMsg('Reset link confirmed. Enter your new password below.', 'info');
+      const inp = document.getElementById('reset-password');
+      if (inp) setTimeout(() => { try { inp.focus(); } catch (_) {} }, 0);
+    }
+  }
+
+  function endRecovery() {
+    passwordRecoveryActive = false;
+    recoverySessionMissing = false;
+    setRecoveryFlag(false);
+    const form = document.getElementById('form-reset');
+    if (form) form.hidden = false;
+  }
+
+  function isExpiredLinkMessage(msg) {
+    const m = String(msg || '').toLowerCase();
+    return m.includes('expired') || m.includes('invalid') || m.includes('otp');
+  }
+
   function setLoggedOutUI() {
     document.body.classList.add('auth-only');
     const app = document.getElementById('app');
     if (app) app.hidden = true;
     const hu = document.getElementById('header-user');
     if (hu) hu.hidden = true;
-    showAuthView(authView === 'otp' ? 'otp' : 'signin');
+    if (passwordRecoveryActive) {
+      showAuthView('reset');
+      return;
+    }
+    showAuthView(authView === 'otp' || authView === 'forgot' ? authView : 'signin');
+    if (pendingPostSignOutMsg) {
+      const m = pendingPostSignOutMsg;
+      pendingPostSignOutMsg = null;
+      setAuthMsg(m.text, m.kind);
+    }
   }
 
   function updateHeaderFullName() {
@@ -3010,6 +3270,7 @@
     const hu = document.getElementById('header-user');
     if (hu) hu.hidden = false;
     updateHeaderFullName();
+    try { applyModuleUI(); } catch (_) {}
   }
 
   function withUserId(row) {
@@ -4324,8 +4585,16 @@
       approvalsBtn.hidden = !canApproveDeletes();
       updatePendingApprovalsButton();
     }
-    if (instrBtn) instrBtn.hidden = !canCreateImplementation();
+    // Instructions reached via module switcher; keep legacy button hidden
+    if (instrBtn) instrBtn.hidden = true;
+    const instrTab = document.getElementById('module-tab-instructions');
+    if (instrTab) instrTab.hidden = !canCreateImplementation();
     if (setupBtn) setupBtn.hidden = !canCreateImplementation();
+    // If Instructions tab becomes unavailable while active, bounce back
+    if (!canCreateImplementation() && getActiveModule() === 'instructions') {
+      try { sessionStorage.setItem('checklistHub.activeModule', 'implementation'); } catch (_) {}
+    }
+    try { applyModuleUI(); } catch (_) {}
     if (adminBtn) adminBtn.hidden = !isSuperAdmin();
     if (usersBtn) usersBtn.hidden = !isSuperAdmin();
     if (addProjectBtn) {
@@ -4991,20 +5260,92 @@
       btn.addEventListener('click', () => deleteInstruction(btn.getAttribute('data-del-instr')));
     });
   }
+
+  // ── Top-level modules: hwsw | instructions | implementation ──
+  const ACTIVE_MODULE_KEY = 'checklistHub.activeModule';
+  const MODULE_WORKFLOW = {
+    hwsw: 'Hardware & Software Checklist',
+    instructions: 'Implementation Instructions — Travel Order / Client Itinerary',
+    implementation: 'Implementation Checklist — Assign · Execute · Lineup',
+  };
+
+  function getActiveModule() {
+    try {
+      const m = sessionStorage.getItem(ACTIVE_MODULE_KEY);
+      if (m === 'hwsw' || m === 'instructions' || m === 'implementation') return m;
+    } catch (_) {}
+    return 'implementation';
+  }
+
+  function setActiveModule(mod, opts) {
+    const silent = opts && opts.silent;
+    if (mod !== 'hwsw' && mod !== 'instructions' && mod !== 'implementation') {
+      mod = 'implementation';
+    }
+    if (mod === 'instructions' && typeof canCreateImplementation === 'function' && !canCreateImplementation()) {
+      mod = 'implementation';
+    }
+    try { sessionStorage.setItem(ACTIVE_MODULE_KEY, mod); } catch (_) {}
+    applyModuleUI();
+    if (mod === 'instructions' && !silent) {
+      loadInstructionsModule();
+    } else if (mod !== 'instructions' && !silent) {
+      try { render(); } catch (_) {}
+    }
+  }
+
+  function applyModuleUI() {
+    const mod = getActiveModule();
+    const app = document.getElementById('app');
+    if (app) {
+      app.classList.remove('module-hwsw', 'module-instructions', 'module-implementation');
+      app.classList.add('module-' + mod);
+    }
+    document.querySelectorAll('#module-nav [data-module]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-module') === mod);
+    });
+    const hw = document.getElementById('header-workflow');
+    if (hw) {
+      const label = MODULE_WORKFLOW[mod] || MODULE_WORKFLOW.implementation;
+      hw.textContent = label;
+      hw.title = label;
+    }
+    const instrPanel = document.getElementById('module-instructions');
+    if (instrPanel) instrPanel.hidden = mod !== 'instructions';
+    const bd = document.getElementById('instructions-backdrop');
+    if (bd) bd.hidden = true;
+    // Sidebar title stays "Implementations" (needed to pick site for hwsw too)
+    const mainEl = document.getElementById('main');
+    if (mainEl) {
+      mainEl.setAttribute('aria-label',
+        mod === 'hwsw' ? 'Hardware & Software checklist items' : 'Implementation checklist items');
+    }
+  }
+
+  async function loadInstructionsModule() {
+    try {
+      await loadSetupMasters();
+      await fetchInstructions();
+      switchInstrTab('list');
+      renderInstructionsList();
+    } catch (err) {
+      console.error('loadInstructionsModule failed:', err);
+    }
+  }
+
   async function openInstructions() {
     if (!canCreateImplementation()) {
       alert('Only Sales (create capability) or Admin / Super Admin can manage Implementation Instructions.');
       return;
     }
-    await loadSetupMasters();
-    await fetchInstructions();
-    document.getElementById('instructions-backdrop').hidden = false;
-    switchInstrTab('list');
-    renderInstructionsList();
+    setActiveModule('instructions');
   }
   function closeInstructions() {
-    document.getElementById('instructions-backdrop').hidden = true;
     editingInstructionId = null;
+    const bd = document.getElementById('instructions-backdrop');
+    if (bd) bd.hidden = true;
+    // Leave Instructions module → return to Implementation Checklist
+    if (getActiveModule() === 'instructions') setActiveModule('implementation');
   }
   async function openInstructionForm(id) {
     await loadSetupMasters();
@@ -5395,6 +5736,12 @@
     }
   }
 
+  document.getElementById('module-nav')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-module]');
+    if (!btn || btn.hidden) return;
+    const mod = btn.getAttribute('data-module');
+    if (mod) setActiveModule(mod);
+  });
   document.getElementById('btn-instructions')?.addEventListener('click', openInstructions);
   document.getElementById('instructions-close')?.addEventListener('click', closeInstructions);
   document.getElementById('instr-new')?.addEventListener('click', () => openInstructionForm(null));
@@ -7671,6 +8018,14 @@
       closeConfirm(false);
       return;
     }
+    if (getActiveModule() === 'instructions' && document.getElementById('instructions-panel-form')?.classList.contains('active')) {
+      switchInstrTab('list');
+      return;
+    }
+    if (getActiveModule() === 'instructions') {
+      closeInstructions();
+      return;
+    }
     if (!document.getElementById('instructions-backdrop')?.hidden) {
       closeInstructions();
       return;
@@ -7892,9 +8247,12 @@
     if (!el) return;
     const ps = projectStatusStats(state.projects);
     const ts = taskStats(state.tasks);
+    const mod = getActiveModule();
+    const implTitle = mod === 'hwsw' ? 'Hardware & Software' : 'Implementations';
+    const itemsTitle = mod === 'hwsw' ? 'H&S Items' : 'Items';
     el.innerHTML = `
       <section class="dash-panel" aria-label="Implementations overview">
-        <h3 class="dash-panel-title">Implementations</h3>
+        <h3 class="dash-panel-title">${implTitle}</h3>
         <div class="dash-stats-row" role="group" aria-label="Implementation counts and percentages">
           <div class="dash-pills">
             <div class="pct-chip total"><strong>${ps.total}</strong> Total</div>
@@ -7912,7 +8270,7 @@
         </div>
       </section>
       <section class="dash-panel" aria-label="Checklist items overview">
-        <h3 class="dash-panel-title">Items</h3>
+        <h3 class="dash-panel-title">${itemsTitle}</h3>
         <div class="dash-stats-row" role="group" aria-label="Checklist item counts and percentages">
           <div class="dash-pills">
             <div class="pct-chip total"><strong>${ts.allCount}</strong> Total</div>
@@ -7994,10 +8352,21 @@
 
     if (!project) {
       const canStruct = canManageStructure();
+      const mod = getActiveModule();
+      const emptyTitle = mod === 'hwsw'
+        ? 'No site selected for Hardware & Software Checklist'
+        : 'No implementation selected';
+      const emptySub = mod === 'hwsw'
+        ? (canStruct
+          ? 'Pick or create an implementation in the sidebar, then work Hardware / Software (Troubleshooting & Remarks stay available).'
+          : 'Select an implementation from the sidebar to open its Hardware & Software Checklist.')
+        : (canStruct
+          ? 'Create an implementation from the sidebar, then assign and execute checklist items.'
+          : 'Select an implementation from the sidebar, then fill checklist items (update status).');
       main.innerHTML = `
         <div class="empty">
-          <p>No implementation selected</p>
-          <p class="sub">${canStruct ? 'Create an implementation from the sidebar, then add checklist items.' : 'Select an implementation from the sidebar, then fill checklist items (update status).'}</p>
+          <p>${emptyTitle}</p>
+          <p class="sub">${emptySub}</p>
           ${canStruct ? '<button type="button" class="btn btn-primary" id="empty-add-project">+ New implementation</button>' : ''}
         </div>
       `;
@@ -8098,7 +8467,7 @@
 
       <div class="task-toolbar">
         <div class="filter-tabs-stack">
-          <div class="filter-tabs section-tabs" role="tablist" aria-label="Filter by section">
+          <div class="filter-tabs section-tabs" role="tablist" aria-label="${getActiveModule() === 'hwsw' ? 'Hardware & Software sections' : 'Checklist sections'}">
             <button type="button" role="tab" data-section-filter="hardware" class="${sectionFilter === 'hardware' ? 'active' : ''}" aria-selected="${sectionFilter === 'hardware'}">Hardware <span class="tab-count">(${sectionCounts.hardware})</span></button>
             <button type="button" role="tab" data-section-filter="software" class="${sectionFilter === 'software' ? 'active' : ''}" aria-selected="${sectionFilter === 'software'}">Software <span class="tab-count">(${sectionCounts.software})</span></button>
             <button type="button" role="tab" data-section-filter="troubleshooting" class="${sectionFilter === 'troubleshooting' ? 'active' : ''}" aria-selected="${sectionFilter === 'troubleshooting'}">Troubleshooting <span class="tab-count">(${sectionCounts.troubleshooting})</span></button>
@@ -8135,7 +8504,9 @@
               if (sectionTasks.length === 0) {
                 return 'No ' + (labels[sectionFilter] || sectionFilter) + ' items';
               }
-              if (taskFilter === 'all') return 'No checklist items in this section yet';
+              if (taskFilter === 'all') return getActiveModule() === 'hwsw'
+                ? 'No Hardware & Software checklist items in this section yet'
+                : 'No checklist items in this section yet';
               if (taskFilter === 'hold') return 'No checklist items on hold';
               return 'No ' + taskFilter + ' items';
             })()}</p>
@@ -8667,7 +9038,230 @@
     }
   });
 
+  // Change password (signed-in users)
+  function setChangePasswordMsg(text, kind) {
+    const el = document.getElementById('change-password-msg');
+    if (!el) return;
+    if (!text) { el.className = 'auth-msg'; el.textContent = ''; return; }
+    el.className = 'auth-msg show ' + (kind || 'info');
+    el.textContent = text;
+  }
+  function openChangePasswordModal() {
+    if (!session?.user) return;
+    const backdrop = document.getElementById('change-password-backdrop');
+    if (!backdrop) return;
+    ['change-password-current', 'change-password-new', 'change-password-confirm'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const u = document.getElementById('change-password-username');
+    if (u) u.value = session.user.email || '';
+    setChangePasswordMsg('');
+    backdrop.hidden = false;
+    setTimeout(() => { try { document.getElementById('change-password-current').focus(); } catch (_) {} }, 30);
+  }
+  function closeChangePasswordModal() {
+    const backdrop = document.getElementById('change-password-backdrop');
+    if (backdrop) backdrop.hidden = true;
+    ['change-password-current', 'change-password-new', 'change-password-confirm'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    setChangePasswordMsg('');
+  }
+  document.getElementById('btn-change-password')?.addEventListener('click', openChangePasswordModal);
+  document.getElementById('change-password-cancel')?.addEventListener('click', closeChangePasswordModal);
+  document.getElementById('change-password-backdrop')?.addEventListener('click', (e) => {
+    if (e.target === document.getElementById('change-password-backdrop')) closeChangePasswordModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    const backdrop = document.getElementById('change-password-backdrop');
+    if (e.key === 'Escape' && backdrop && !backdrop.hidden) closeChangePasswordModal();
+  });
+
+  document.getElementById('form-change-password')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!requireSupabaseClient()) return;
+    const email = session?.user?.email || '';
+    if (!email) {
+      setChangePasswordMsg('You must be signed in to change your password.', 'error');
+      return;
+    }
+    const curEl = document.getElementById('change-password-current');
+    const newEl = document.getElementById('change-password-new');
+    const confEl = document.getElementById('change-password-confirm');
+    const current = curEl.value;
+    const next = newEl.value;
+    const confirm = confEl.value;
+    if (!current) { setChangePasswordMsg('Please enter your current password.', 'error'); return; }
+    if (next.length < 6) { setChangePasswordMsg('Please choose a new password of at least 6 characters.', 'error'); return; }
+    if (next.length > 72) { setChangePasswordMsg('Please choose a new password of at most 72 characters.', 'error'); return; }
+    if (next !== confirm) { setChangePasswordMsg('New password and confirmation do not match.', 'error'); return; }
+    if (next === current) { setChangePasswordMsg('Your new password must be different from your current password.', 'error'); return; }
+
+    const btn = document.getElementById('change-password-save');
+    setBusy(btn, true, 'Saving…');
+    setChangePasswordMsg('');
+    try {
+      // Re-authenticate to verify the current password before changing it.
+      const reauth = await supabase.auth.signInWithPassword({ email, password: current });
+      if (reauth.error) {
+        const m = String(reauth.error.message || '').toLowerCase();
+        if (m.includes('invalid login') || m.includes('invalid credentials')) {
+          setChangePasswordMsg('Your current password is incorrect.', 'error');
+        } else {
+          setChangePasswordMsg(friendlyAuthError(reauth.error), 'error');
+        }
+        curEl.focus();
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password: next });
+      if (error) throw error;
+      try {
+        await writeAudit({
+          action: 'auth.password_change',
+          entityType: 'auth',
+          entityLabel: email,
+          details: { method: 'signed_in' },
+        });
+      } catch (_) {}
+      closeChangePasswordModal();
+      showSuccessToast('Password changed successfully. You are still signed in.');
+      setSync('connected', 'Connected');
+    } catch (err) {
+      console.error(err);
+      const m = String(err?.message || '').toLowerCase();
+      if (m.includes('different from the old') || m.includes('should be different')) {
+        setChangePasswordMsg('Your new password must be different from your current password.', 'error');
+      } else {
+        setChangePasswordMsg(friendlyAuthError(err), 'error');
+      }
+    } finally {
+      setBusy(btn, false, 'Change password');
+    }
+  });
+
   wireOtpInputs();
+
+  // ── Forgot password / set new password ──
+  document.getElementById('goto-forgot').addEventListener('click', () => {
+    setAuthMsg('');
+    const prefill = (document.getElementById('signin-email')?.value || '').trim();
+    const fe = document.getElementById('forgot-email');
+    if (fe && prefill && !fe.value) fe.value = prefill;
+    showAuthView('forgot');
+    if (fe) fe.focus();
+  });
+  document.getElementById('goto-signin-from-forgot').addEventListener('click', () => {
+    setAuthMsg('');
+    showAuthView('signin');
+  });
+
+  async function leaveResetTo(view) {
+    endRecovery();
+    setAuthMsg('');
+    try {
+      if (supabase && session) await supabase.auth.signOut();
+    } catch (_) {}
+    session = null;
+    showAuthView(view);
+  }
+  document.getElementById('goto-signin-from-reset').addEventListener('click', () => { void leaveResetTo('signin'); });
+  document.getElementById('goto-forgot-from-reset').addEventListener('click', () => { void leaveResetTo('forgot'); });
+
+  document.getElementById('form-forgot').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!requireSupabaseClient()) return;
+    const email = (document.getElementById('forgot-email').value || '').trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthMsg('Please enter a valid email address.', 'error');
+      return;
+    }
+    const btn = document.getElementById('btn-forgot');
+    setBusy(btn, true, 'Sending…');
+    setAuthMsg('');
+    const neutral = 'If an account exists for ' + email + ', a password reset link has been sent. Check your inbox (and spam folder). The link opens Checklist Hub, where you can set a new password.';
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: recoveryRedirectUrl(),
+      });
+      if (error) {
+        const m = (error.message || '').toLowerCase();
+        // Don't reveal whether the account exists.
+        if (m.includes('not found') || m.includes('user not')) {
+          setAuthMsg(neutral, 'success');
+          return;
+        }
+        throw error;
+      }
+      setAuthMsg(neutral, 'success');
+    } catch (err) {
+      console.error(err);
+      setAuthMsg(friendlyAuthError(err), 'error');
+    } finally {
+      setBusy(btn, false, 'Send reset link');
+    }
+  });
+
+  document.getElementById('form-reset').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!requireSupabaseClient()) return;
+    const pw = document.getElementById('reset-password').value;
+    const pw2 = document.getElementById('reset-password2').value;
+    if (pw.length < 6) {
+      setAuthMsg('Please choose a password of at least 6 characters.', 'error');
+      return;
+    }
+    if (pw.length > 72) {
+      setAuthMsg('Please choose a password of at most 72 characters.', 'error');
+      return;
+    }
+    if (pw !== pw2) {
+      setAuthMsg('Passwords do not match.', 'error');
+      return;
+    }
+    const btn = document.getElementById('btn-reset-password');
+    setBusy(btn, true, 'Saving…');
+    setAuthMsg('');
+    try {
+      const { data: { session: cur } } = await supabase.auth.getSession();
+      if (!cur) {
+        showRecoveryView(true);
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password: pw });
+      if (error) throw error;
+      document.getElementById('reset-password').value = '';
+      document.getElementById('reset-password2').value = '';
+      try {
+        await writeAudit({
+          action: 'auth.password_reset',
+          entityType: 'auth',
+          entityLabel: cur.user?.email || '',
+          details: { method: 'recovery' },
+          userId: cur.user?.id,
+          userEmail: cur.user?.email,
+        });
+      } catch (_) {}
+      endRecovery();
+      clearAuthParamsFromUrl();
+      setAuthMsg('Your password has been updated.', 'success');
+      appBooted = false;
+      await handleSession(cur);
+    } catch (err) {
+      console.error(err);
+      const m = String(err?.message || '').toLowerCase();
+      if (m.includes('different from the old') || m.includes('should be different')) {
+        setAuthMsg('Your new password must be different from your current password.', 'error');
+      } else if (m.includes('session') || m.includes('jwt') || m.includes('not authenticated')) {
+        showRecoveryView(true);
+      } else {
+        setAuthMsg(friendlyAuthError(err), 'error');
+      }
+    } finally {
+      setBusy(btn, false, 'Save new password');
+    }
+  });
 
   async function bootAppForSession() {
     loadSelectedProjectId();
@@ -8675,6 +9269,11 @@
     await ensureProfile();
     if (!session?.user || profileIsActive === false) {
       // Inactive or signed out during ensureProfile
+      return;
+    }
+    if (passwordRecoveryActive) {
+      // A password recovery is in progress: never reveal the app until a new password is saved.
+      showRecoveryView(false);
       return;
     }
     setLoggedInUI();
@@ -8698,7 +9297,12 @@
     try {
       await fetchAll();
       await ensureLineupSeeded();
+      applyModuleUI();
       render();
+      if (getActiveModule() === 'instructions') {
+        switchInstrTab('list');
+        renderInstructionsList();
+      }
       setSync('connected', 'Connected');
     } catch (err) {
       console.error(err);
@@ -8714,6 +9318,12 @@
     const prevId = session?.user?.id || null;
     const nextId = nextSession?.user?.id || null;
     session = nextSession;
+
+    if (nextSession && passwordRecoveryActive && !recoverySessionMissing) {
+      // Recovery session: keep the user on "Set a new password" instead of booting the app.
+      showRecoveryView(false);
+      return;
+    }
 
     if (!nextSession) {
       appBooted = false;
@@ -8759,19 +9369,42 @@
     // Defer async work so the auth client is not blocked on the callback.
     try {
       supabase.auth.onAuthStateChange((event, nextSession) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          passwordRecoveryActive = true;
+          setRecoveryFlag(true);
+        }
         void handleSession(nextSession);
       });
       authListenerReady = true;
 
       // Email Confirm / magic-link / recovery redirects land here with
       // ?code=, ?token_hash=&type=, or #access_token=… (Site URL = GitHub Pages).
-      if (urlHasAuthCallback()) {
-        setSync('syncing', 'Confirming email…');
-        setAuthMsg('Confirming your email…', 'info');
+      const cbNow = urlHasAuthCallback() ? parseAuthCallbackFromUrl() : null;
+      const isRecoveryCallback = initialCallbackIsRecovery
+        || !!(cbNow && cbNow.type === 'recovery')
+      let recoveryFailed = false;
+
+      if (urlHasAuthCallback() || (isRecoveryCallback && (initialAuthCallback.code || initialAuthCallback.token_hash || initialAuthCallback.hasHashTokens || initialAuthCallback.error))) {
+        if (isRecoveryCallback) {
+          passwordRecoveryActive = true;
+          setRecoveryFlag(true);
+          setSync('syncing', 'Checking reset link…');
+          setAuthMsg('Checking your password reset link…', 'info');
+        } else {
+          setSync('syncing', 'Confirming email…');
+          setAuthMsg('Confirming your email…', 'info');
+        }
         try {
-          const result = await completeAuthFromUrl();
+          const result = urlHasAuthCallback() ? await completeAuthFromUrl() : { handled: true, session: null };
           if (result.errorMessage) {
-            setAuthMsg(result.errorMessage, 'error');
+            if (isRecoveryCallback) {
+              recoveryFailed = true;
+              clearAuthParamsFromUrl();
+            } else {
+              setAuthMsg(result.errorMessage, 'error');
+            }
+          } else if (isRecoveryCallback) {
+            // handled below once the session is known
           } else if (result.handled && result.session) {
             setAuthMsg('Email confirmed. Loading your tasks…', 'success');
           } else if (result.handled) {
@@ -8779,7 +9412,8 @@
           }
         } catch (confirmErr) {
           console.error(confirmErr);
-          setAuthMsg(friendlyAuthError(confirmErr), 'error');
+          if (isRecoveryCallback) recoveryFailed = true;
+          else setAuthMsg(friendlyAuthError(confirmErr), 'error');
           clearAuthParamsFromUrl();
         }
       }
@@ -8789,6 +9423,24 @@
         console.error(error);
         setAuthMsg(friendlyAuthError(error), 'error');
       }
+
+      if (recoveryFailed) {
+        endRecovery();
+        try { if (existing) await supabase.auth.signOut(); } catch (_) {}
+        showAuthView('forgot');
+        setAuthMsg('This password reset link is invalid or has expired. Please request a new reset link below.', 'error');
+        setSync('syncing', 'Reset link expired');
+        return;
+      }
+
+      if (isRecoveryCallback || passwordRecoveryActive || readRecoveryFlag()) {
+        clearAuthParamsFromUrl();
+        showRecoveryView(!existing);
+        if (existing) session = existing;
+        setSync('syncing', existing ? 'Reset your password' : 'Reset link expired');
+        return;
+      }
+
       // Apply immediately; listener may also fire — handleSession serializes boots.
       await handleSession(existing);
       // Scrub leftover auth params even if detectSessionInUrl already consumed them
