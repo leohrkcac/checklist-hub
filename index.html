@@ -1713,6 +1713,57 @@
       padding: 0.15rem 0.4rem;
     }
 
+    /* Remark attachments */
+    .remark-attach-hint { margin: 0.3rem 0 0; font-size: 0.7rem; color: var(--text-dim); }
+    .remark-attach-list {
+      list-style: none; margin: 0.4rem 0 0; padding: 0;
+      display: flex; flex-direction: column; gap: 0.25rem;
+    }
+    .remark-attach-list li {
+      display: flex; align-items: center; gap: 0.4rem;
+      font-size: 0.75rem; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.25rem 0.45rem;
+    }
+    .remark-attach-list .ra-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .remark-attach-list .ra-size { color: var(--text-dim); font-size: 0.68rem; white-space: nowrap; }
+    .remark-attach-list .ra-remove {
+      border: none; background: transparent; color: var(--text-muted);
+      cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0 0.2rem;
+    }
+    .remark-attach-error { margin: 0.35rem 0 0; font-size: 0.74rem; color: #f87171; }
+    .rm-attachments { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+    .rm-att {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font: inherit; font-size: 0.7rem; color: var(--accent);
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.2rem 0.45rem;
+      cursor: pointer; max-width: 100%; text-align: left;
+    }
+    .rm-att:hover { border-color: var(--accent); }
+    .rm-att .rm-att-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .rm-att .rm-att-size { color: var(--text-dim); font-size: 0.64rem; }
+    .rm-att-img {
+      padding: 0; overflow: hidden; width: 84px; height: 64px;
+      background: var(--bg); position: relative;
+    }
+    .rm-att-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rm-att-img .rm-att-ph { font-size: 1.2rem; margin: auto; }
+    .attach-viewer {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0,0,0,0.82);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1rem; gap: 0.6rem;
+    }
+    .attach-viewer[hidden] { display: none; }
+    .attach-viewer img { max-width: 95vw; max-height: 82vh; object-fit: contain; border-radius: 6px; background: #fff; }
+    .attach-viewer .av-bar { display: flex; gap: 0.5rem; align-items: center; color: #fff; font-size: 0.8rem; flex-wrap: wrap; justify-content: center; }
+    .attach-viewer .av-bar a, .attach-viewer .av-bar button {
+      font: inherit; font-size: 0.78rem; color: #fff; background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 0.3rem 0.7rem;
+      cursor: pointer; text-decoration: none;
+    }
+
     .users-list .active-toggle {
       display: inline-flex;
       align-items: center;
@@ -2751,6 +2802,9 @@
   let projectAssignees = [];
   /** @type {{ id: string, taskId: string, projectId: string|null, userId: string|null, userEmail: string, userFullName: string, action: string, remark: string, fromStatus: string|null, toStatus: string|null, createdAt: string }[]} */
   let taskRemarks = [];
+  /** @type {{ id: string, remarkId: string, taskId: string|null, projectId: string|null, path: string, name: string, mime: string, size: number, uploadedBy: string|null, createdAt: string }[]} */
+  let remarkAttachments = [];
+  let remarkAttachmentsAvailable = true;
   /** @type {{ user_id: string, email: string, role: string, is_active?: boolean, full_name?: string }[]} */
   let assignableProfiles = [];
   /** @type {{ companies: {id:string,name:string}[], clients: {id:string,name:string,company_id?:string|null}[], software: {id:string,name:string}[], branches: {id:string,name:string,client_id?:string|null}[] }} */
@@ -3734,6 +3788,40 @@
       console.error('fetch task_remarks failed (run schema-assignment-remarks.sql if missing):', err);
       taskRemarks = [];
     }
+    await fetchRemarkAttachments();
+  }
+
+  async function fetchRemarkAttachments() {
+    try {
+      if (!supabase) { remarkAttachments = []; return; }
+      const { data, error } = await supabase
+        .from('remark_attachments')
+        .select('*')
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      remarkAttachments = (data || []).map(mapAttachmentFromDb);
+      remarkAttachmentsAvailable = true;
+    } catch (err) {
+      // Table missing (schema-remark-attachments.sql not applied): keep remarks working without attachments.
+      console.warn('fetch remark_attachments failed (run schema-remark-attachments.sql if missing):', err);
+      remarkAttachments = [];
+      remarkAttachmentsAvailable = false;
+    }
+  }
+
+  function mapAttachmentFromDb(row) {
+    return {
+      id: row.id,
+      remarkId: row.remark_id,
+      taskId: row.task_id || null,
+      projectId: row.project_id || null,
+      path: row.storage_path,
+      name: row.file_name || 'file',
+      mime: row.mime_type || 'application/octet-stream',
+      size: Number(row.size_bytes) || 0,
+      uploadedBy: row.uploaded_by || null,
+      createdAt: row.created_at,
+    };
   }
 
   async function fetchAssignableProfiles() {
@@ -3832,8 +3920,267 @@
     };
     const { data, error } = await supabase.from('task_remarks').insert(row).select().maybeSingle();
     if (error) throw error;
-    if (data) taskRemarks.unshift(mapRemarkFromDb(data));
-    else await fetchTaskRemarks();
+    if (data) {
+      const mapped = mapRemarkFromDb(data);
+      taskRemarks.unshift(mapped);
+      return mapped;
+    }
+    await fetchTaskRemarks();
+    const txt = (remark || '').trim();
+    return taskRemarks.find((r) => r.taskId === taskId && r.userId === row.user_id && r.remark === txt) || null;
+  }
+
+  // ── Remark attachments (images / PDF / files) ──
+  const ATTACH_BUCKET = 'remark-attachments';
+  const ATTACH_MAX_FILES = 5;
+  const ATTACH_MAX_BYTES = 10 * 1024 * 1024;
+  const ATTACH_BLOCKED_EXT = ['exe', 'msi', 'bat', 'cmd', 'com', 'scr', 'pif', 'vbs', 'vbe', 'js', 'mjs', 'jse', 'wsf', 'wsh', 'ps1', 'psm1', 'sh', 'jar', 'dll', 'sys', 'hta', 'cpl', 'lnk', 'reg', 'apk', 'app', 'gadget', 'inf', 'iso', 'img_disk'];
+  /** Files picked in the currently open remark modal. */
+  let remarkPickedFiles = [];
+  /** path -> { url, expires } signed URL cache */
+  const attachSignedUrls = new Map();
+
+  function attachExt(name) {
+    const m = /\.([A-Za-z0-9]+)$/.exec(String(name || ''));
+    return m ? m[1].toLowerCase() : '';
+  }
+  function formatFileSize(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function isImageAttachment(a) {
+    return /^image\//i.test(a.mime || '') || ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'].includes(attachExt(a.name));
+  }
+  function isPdfAttachment(a) {
+    return /pdf/i.test(a.mime || '') || attachExt(a.name) === 'pdf';
+  }
+  function attachIcon(a) {
+    if (isPdfAttachment(a)) return '📄';
+    const e = attachExt(a.name);
+    if (['xls', 'xlsx', 'csv'].includes(e)) return '📊';
+    if (['doc', 'docx', 'txt', 'rtf', 'odt'].includes(e)) return '📝';
+    if (['zip', 'rar', '7z'].includes(e)) return '🗜️';
+    return '📎';
+  }
+  function validateAttachFile(f) {
+    const ext = attachExt(f.name);
+    if (ATTACH_BLOCKED_EXT.includes(ext)) return '"' + f.name + '" is a program/script file and cannot be attached.';
+    if (f.size > ATTACH_MAX_BYTES) return '"' + f.name + '" is ' + formatFileSize(f.size) + '. Each file must be 10 MB or smaller.';
+    if (f.size === 0) return '"' + f.name + '" is empty.';
+    return '';
+  }
+  function safeStorageName(name) {
+    const clean = String(name || 'file').normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '');
+    return (clean || 'file').slice(-100);
+  }
+
+  function remarkAttachFieldHtml() {
+    remarkPickedFiles = [];
+    return '<div class="form-group remark-attach-group">'
+      + '<label for="f-remark-files">Attach images, PDF, or files (optional)</label>'
+      + '<input type="file" id="f-remark-files" multiple />'
+      + '<p class="remark-attach-hint">Up to ' + ATTACH_MAX_FILES + ' files, 10 MB each.</p>'
+      + '<ul class="remark-attach-list" id="remark-attach-list" hidden></ul>'
+      + '<p class="remark-attach-error" id="remark-attach-error" hidden></p>'
+      + '</div>';
+  }
+  function renderRemarkPickedFiles() {
+    const ul = document.getElementById('remark-attach-list');
+    if (!ul) return;
+    ul.hidden = !remarkPickedFiles.length;
+    ul.innerHTML = remarkPickedFiles.map((f, i) =>
+      '<li><span>' + (f.type && f.type.startsWith('image/') ? '🖼️' : (attachExt(f.name) === 'pdf' ? '📄' : '📎')) + '</span>'
+      + '<span class="ra-name" title="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</span>'
+      + '<span class="ra-size">' + formatFileSize(f.size) + '</span>'
+      + '<button type="button" class="ra-remove" data-attach-remove="' + i + '" title="Remove" aria-label="Remove ' + escapeHtml(f.name) + '">✕</button></li>'
+    ).join('');
+  }
+  function showRemarkAttachError(msg) {
+    const el = document.getElementById('remark-attach-error');
+    if (!el) { if (msg) alert(msg); return; }
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  document.addEventListener('change', (e) => {
+    const input = e.target;
+    if (!input || input.id !== 'f-remark-files') return;
+    const errs = [];
+    Array.from(input.files || []).forEach((f) => {
+      const err = validateAttachFile(f);
+      if (err) { errs.push(err); return; }
+      if (remarkPickedFiles.some((x) => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) return;
+      if (remarkPickedFiles.length >= ATTACH_MAX_FILES) { errs.push('You can attach up to ' + ATTACH_MAX_FILES + ' files per remark.'); return; }
+      remarkPickedFiles.push(f);
+    });
+    input.value = '';
+    renderRemarkPickedFiles();
+    showRemarkAttachError(errs.join(' '));
+  });
+  document.addEventListener('click', (e) => {
+    const rm = e.target.closest && e.target.closest('[data-attach-remove]');
+    if (rm) {
+      e.preventDefault();
+      remarkPickedFiles.splice(Number(rm.getAttribute('data-attach-remove')), 1);
+      renderRemarkPickedFiles();
+      showRemarkAttachError('');
+      return;
+    }
+    const btn = e.target.closest && e.target.closest('[data-attach-id]');
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openRemarkAttachment(btn.getAttribute('data-attach-id'));
+    }
+  });
+
+  function attachmentsForRemark(remarkId) {
+    return remarkAttachments.filter((a) => a.remarkId === remarkId);
+  }
+  function attachmentsHtml(remarkId) {
+    const list = attachmentsForRemark(remarkId);
+    if (!list.length) return '';
+    return '<div class="rm-attachments">' + list.map((a) => {
+      const id = escapeHtml(a.id);
+      const name = escapeHtml(a.name);
+      if (isImageAttachment(a)) {
+        return '<button type="button" class="rm-att rm-att-img" data-attach-id="' + id + '" title="' + name + ' (' + formatFileSize(a.size) + ')">'
+          + '<span class="rm-att-ph">🖼️</span><img data-attach-thumb="' + id + '" alt="' + name + '" hidden /></button>';
+      }
+      return '<button type="button" class="rm-att" data-attach-id="' + id + '" title="Open ' + name + '">'
+        + '<span>' + attachIcon(a) + '</span><span class="rm-att-name">' + name + '</span>'
+        + '<span class="rm-att-size">' + formatFileSize(a.size) + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  async function getAttachmentSignedUrl(a, download) {
+    const key = a.path + (download ? '|dl' : '');
+    const hit = attachSignedUrls.get(key);
+    if (hit && hit.expires > Date.now()) return hit.url;
+    const opts = download ? { download: a.name } : undefined;
+    const { data, error } = await supabase.storage.from(ATTACH_BUCKET).createSignedUrl(a.path, 3600, opts);
+    if (error) throw error;
+    attachSignedUrls.set(key, { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 });
+    return data.signedUrl;
+  }
+
+  async function hydrateAttachmentThumbs() {
+    const imgs = Array.from(document.querySelectorAll('img[data-attach-thumb]'));
+    for (const img of imgs) {
+      const a = remarkAttachments.find((x) => x.id === img.getAttribute('data-attach-thumb'));
+      if (!a) continue;
+      try {
+        const url = await getAttachmentSignedUrl(a, false);
+        if (!img.isConnected) continue;
+        img.src = url;
+        img.hidden = false;
+        const ph = img.parentElement && img.parentElement.querySelector('.rm-att-ph');
+        if (ph) ph.hidden = true;
+      } catch (err) {
+        console.warn('attachment thumbnail failed:', err);
+      }
+    }
+  }
+
+  function ensureAttachViewer() {
+    let v = document.getElementById('attach-viewer');
+    if (v) return v;
+    v = document.createElement('div');
+    v.id = 'attach-viewer';
+    v.className = 'attach-viewer';
+    v.hidden = true;
+    v.innerHTML = '<img id="attach-viewer-img" alt="" />'
+      + '<div class="av-bar"><span id="attach-viewer-name"></span>'
+      + '<a id="attach-viewer-open" href="#" target="_blank" rel="noopener">Open in new tab</a>'
+      + '<a id="attach-viewer-dl" href="#" target="_blank" rel="noopener">Download</a>'
+      + '<button type="button" id="attach-viewer-close">Close ✕</button></div>';
+    document.body.appendChild(v);
+    const close = () => { v.hidden = true; document.getElementById('attach-viewer-img').removeAttribute('src'); };
+    v.addEventListener('click', (e) => { if (e.target === v) close(); });
+    v.querySelector('#attach-viewer-close').addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !v.hidden) { e.stopPropagation(); close(); }
+    }, true);
+    return v;
+  }
+
+  async function openRemarkAttachment(id) {
+    const a = remarkAttachments.find((x) => x.id === id);
+    if (!a) return;
+    // Open the tab synchronously so popup blockers allow it; navigate once the signed URL is ready.
+    const wantsTab = !isImageAttachment(a);
+    const tab = wantsTab ? window.open('', '_blank') : null;
+    try {
+      if (isImageAttachment(a)) {
+        const [url, dl] = await Promise.all([getAttachmentSignedUrl(a, false), getAttachmentSignedUrl(a, true)]);
+        const v = ensureAttachViewer();
+        v.querySelector('#attach-viewer-img').src = url;
+        v.querySelector('#attach-viewer-img').alt = a.name;
+        v.querySelector('#attach-viewer-name').textContent = a.name + ' (' + formatFileSize(a.size) + ')';
+        v.querySelector('#attach-viewer-open').href = url;
+        v.querySelector('#attach-viewer-dl').href = dl;
+        v.hidden = false;
+        return;
+      }
+      // PDFs open inline in the new tab; other files download with their original name.
+      const url = await getAttachmentSignedUrl(a, !isPdfAttachment(a));
+      if (tab) tab.location.href = url;
+      else window.location.href = url;
+    } catch (err) {
+      if (tab) tab.close();
+      console.error(err);
+      alert('Could not open "' + a.name + '": ' + (err.message || 'unknown error'));
+    }
+  }
+
+  function friendlyAttachError(err) {
+    const m = (err && err.message) || String(err || 'unknown error');
+    if (/exceeded the maximum allowed size|payload too large|413/i.test(m)) return 'file is larger than 10 MB';
+    if (/row-level security|unauthorized|403/i.test(m)) return 'you do not have permission to attach files to this remark';
+    if (/bucket not found/i.test(m)) return 'attachment storage is not set up (run schema-remark-attachments.sql)';
+    if (/failed to fetch|network/i.test(m)) return 'network error while uploading';
+    return m;
+  }
+
+  /** Upload files for a saved remark. Returns { ok, failed: [messages] }. */
+  async function uploadRemarkAttachments(remark, files) {
+    const failed = [];
+    let ok = 0;
+    if (!files || !files.length) return { ok, failed };
+    if (!remark || !remark.id) return { ok, failed: files.map((f) => f.name + ': remark was not saved') };
+    if (!remark.projectId) return { ok, failed: files.map((f) => f.name + ': checklist not found') };
+    for (const f of files) {
+      const path = remark.projectId + '/' + remark.id + '/' + crypto.randomUUID() + '-' + safeStorageName(f.name);
+      try {
+        const up = await supabase.storage.from(ATTACH_BUCKET).upload(path, f, {
+          contentType: f.type || 'application/octet-stream',
+          upsert: false,
+        });
+        if (up.error) throw up.error;
+        const { data, error } = await supabase.from('remark_attachments').insert({
+          remark_id: remark.id,
+          task_id: remark.taskId || null,
+          project_id: remark.projectId || null,
+          storage_path: path,
+          file_name: f.name,
+          mime_type: f.type || 'application/octet-stream',
+          size_bytes: f.size,
+          uploaded_by: currentUserId(),
+        }).select().maybeSingle();
+        if (error) {
+          try { await supabase.storage.from(ATTACH_BUCKET).remove([path]); } catch (_) { /* ignore */ }
+          throw error;
+        }
+        if (data) remarkAttachments.push(mapAttachmentFromDb(data));
+        ok++;
+      } catch (err) {
+        console.error('attachment upload failed:', f.name, err);
+        failed.push(f.name + ': ' + friendlyAttachError(err));
+      }
+    }
+    if (ok && !remarkAttachmentsAvailable) await fetchRemarkAttachments();
+    return { ok, failed };
   }
 
   function remarksHtml(taskId) {
@@ -3851,6 +4198,7 @@
       const text = r.remark ? '<div class="rm-text">' + escapeHtml(r.remark) + '</div>' : '';
       return '<li><span class="rm-who">' + who + '</span><span class="rm-action">' + action + '</span>'
         + text
+        + attachmentsHtml(r.id)
         + '<div class="rm-meta">' + when + (statusBit ? ' · ' + statusBit : '') + '</div></li>';
     }).join('');
     return '<details class="task-remarks"><summary>History / remarks (' + list.length + ')</summary><ul>' + items + '</ul></details>';
@@ -7679,8 +8027,10 @@
           const ro = remarkOpts || {};
           const action = ro.remarkAction || (t.status === 'done' && prev.status === 'pending' ? 'check'
             : (t.status === 'pending' ? 'uncheck' : 'remark'));
+          const files = ro.files || [];
+          let savedRemark = null;
           try {
-            await writeTaskRemark({
+            savedRemark = await writeTaskRemark({
               taskId: t.id,
               projectId: t.projectId,
               action,
@@ -7690,6 +8040,12 @@
             });
           } catch (re) {
             console.error('task_remarks write failed (run schema-assignment-remarks.sql if missing):', re);
+            if (files.length) alert('Status saved, but the history entry could not be saved, so the attachments were not uploaded.');
+          }
+          if (files.length && savedRemark) {
+            const res = await uploadRemarkAttachments(savedRemark, files);
+            if (res.failed.length) alert('Status saved, but some attachments failed:\n' + res.failed.join('\n'));
+            render();
           }
           await writeAudit({
             action: auditAction || 'task.status',
@@ -7741,6 +8097,7 @@
           <label for="f-remark">Remark (optional)</label>
           <textarea id="f-remark" name="remark" maxlength="1000" rows="3" placeholder="Add a note for the history log…"></textarea>
         </div>
+        ${remarkAttachFieldHtml()}
         ${remarksHtml(t.id)}
       `,
       onSubmit(data) {
@@ -7752,6 +8109,7 @@
         persistTaskStatusChange(t, prev, 'task.status', {
           remarkAction: action,
           remarkText: remark,
+          files: remarkPickedFiles.slice(),
         });
       },
     });
@@ -7770,17 +8128,23 @@
         <p class="meta" style="margin:0 0 0.75rem;font-size:0.8rem;color:var(--text-muted)">Checklist item: <strong>${escapeHtml(t.title || 'Untitled')}</strong></p>
         <div class="form-group">
           <label for="f-remark">Remark</label>
-          <textarea id="f-remark" name="remark" required maxlength="1000" rows="3" placeholder="Write a remark…"></textarea>
+          <textarea id="f-remark" name="remark" maxlength="1000" rows="3" placeholder="Write a remark…"></textarea>
         </div>
+        ${remarkAttachFieldHtml()}
         ${remarksHtml(t.id)}
       `,
       onSubmit(data) {
         const remark = (data.remark || '').trim();
-        if (!remark) return false;
+        const files = remarkPickedFiles.slice();
+        if (!remark && !files.length) {
+          showRemarkAttachError('Write a remark or attach at least one file.');
+          return false;
+        }
         (async () => {
+          let saved = null;
           try {
             await runSync('Saving remark…', async () => {
-              await writeTaskRemark({
+              saved = await writeTaskRemark({
                 taskId: t.id,
                 projectId: t.projectId,
                 action: 'remark',
@@ -7789,11 +8153,19 @@
                 toStatus: t.status,
               });
             });
-            render();
-            showSuccessToast('Remark added successfully');
           } catch (err) {
             alert('Could not save remark: ' + (err.message || 'unknown error'));
+            return;
           }
+          let res = { ok: 0, failed: [] };
+          if (files.length) {
+            setSync('syncing', 'Uploading attachments…');
+            res = await uploadRemarkAttachments(saved, files);
+            setSync(res.failed.length ? 'error' : 'connected', res.failed.length ? 'Some attachments failed' : 'Connected');
+          }
+          render();
+          if (res.failed.length) alert('Remark saved, but some attachments failed:\n' + res.failed.join('\n'));
+          else showSuccessToast(res.ok ? 'Remark and attachments added successfully' : 'Remark added successfully');
         })();
       },
     });
@@ -7839,23 +8211,30 @@
         </div>
         <div class="form-group">
           <label for="f-remark">Remark</label>
-          <textarea id="f-remark" name="remark" required maxlength="1000" rows="4" placeholder="Write a remark…"></textarea>
+          <textarea id="f-remark" name="remark" maxlength="1000" rows="4" placeholder="Write a remark…"></textarea>
         </div>
+        ${remarkAttachFieldHtml()}
         <p class="meta" style="margin:0;font-size:0.72rem;color:var(--text-dim)">Tip: remarks are also logged when you check or uncheck items.</p>
       `,
       onSubmit(data) {
         const taskId = (data.taskId || '').trim();
         const remark = (data.remark || '').trim();
-        if (!taskId || !remark) return false;
+        const files = remarkPickedFiles.slice();
+        if (!taskId) return false;
+        if (!remark && !files.length) {
+          showRemarkAttachError('Write a remark or attach at least one file.');
+          return false;
+        }
         const t = state.tasks.find((x) => x.id === taskId);
         if (!t) {
           alert('Selected checklist item was not found. Refresh and try again.');
           return false;
         }
         (async () => {
+          let saved = null;
           try {
             await runSync('Saving remark…', async () => {
-              await writeTaskRemark({
+              saved = await writeTaskRemark({
                 taskId: t.id,
                 projectId: t.projectId || projectId,
                 action: 'remark',
@@ -7864,12 +8243,20 @@
                 toStatus: t.status,
               });
             });
-            sectionFilter = 'remarks';
-            render();
-            showSuccessToast('Remark added successfully');
           } catch (err) {
             alert('Could not save remark: ' + (err.message || 'unknown error'));
+            return;
           }
+          let res = { ok: 0, failed: [] };
+          if (files.length) {
+            setSync('syncing', 'Uploading attachments…');
+            res = await uploadRemarkAttachments(saved, files);
+            setSync(res.failed.length ? 'error' : 'connected', res.failed.length ? 'Some attachments failed' : 'Connected');
+          }
+          sectionFilter = 'remarks';
+          render();
+          if (res.failed.length) alert('Remark saved, but some attachments failed:\n' + res.failed.join('\n'));
+          else showSuccessToast(res.ok ? 'Remark and attachments added successfully' : 'Remark added successfully');
         })();
       },
     });
@@ -8001,6 +8388,7 @@
     };
     backdrop.onclick = (e) => { if (e.target === backdrop) closeModal(); };
     wireSetupMasterSelects(form);
+    hydrateAttachmentThumbs();
     setTimeout(() => {
       const first = form.querySelector('input, select, textarea');
       if (first) first.focus();
@@ -8204,6 +8592,7 @@
           <div class="rp-title">${escapeHtml(itemTitle)}</div>
           <div><span class="rp-action">${action}</span></div>
           ${text}
+          ${attachmentsHtml(r.id)}
           <div class="rp-meta">${who} · ${when}${statusBit ? ' · ' + statusBit : ''}</div>
         </li>
       `;
@@ -8663,6 +9052,7 @@
     renderProjects();
     renderMain();
     renderLineup();
+    hydrateAttachmentThumbs();
   }
 
   // ── Event delegation ──
