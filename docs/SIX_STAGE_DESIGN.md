@@ -108,6 +108,25 @@ Assignee chips show a person's name or email. Roles that cannot read other users
 
 The SQL for both is `supabase/migrations/20261225170000_instruction_addons_assignee_names.sql` and is not applied by this change.
 
+## Exclusive implementation tags
+
+One implementation is the parent. On New implementation and on the saved implementation record, the user can tag:
+
+1. Hardware and software listed for that client
+2. One Setup for that implementation
+3. One QA
+4. One Linked Implementation Instruction
+
+People assigned to do the work stay separate from those tags. Setup, QA, and the instruction may stay Not assigned and can be tagged later. Stages 5 and 6 stay on the same implementation and are not separate tags.
+
+Once a unit, Setup, QA, or instruction is tagged to one implementation, it cannot be assigned to another. The blocked row stays visible, dimmed, and disabled, with the pill **Already assigned**, and a message that names the implementation that owns it. Unassign is not part of this change.
+
+The SQL is `supabase/migrations/20261225180000_implementation_exclusive_tags.sql` and is not applied by this change. Existing implementations, units, and instructions are preserved. Live data currently has no instruction linked to more than one implementation.
+
+## Dark and light mode
+
+Checklist Hub keeps the current dark look as dark mode and adds a light mode. A visible control on the sign-in screen and in the header switches between them. The choice is stored in the browser. This does not change the database.
+
 ## Until the migration is applied
 
 The rebuilt page still runs against the current live schema. New stage tables that are missing show an empty state and a note that the SQL migration must be applied. Existing sign-in, remarks, assign, audit, setup, groups, users, and pending approval keep using the current tables.
@@ -117,3 +136,9 @@ Until `20261225170000_instruction_addons_assignee_names.sql` is applied:
 - The Add Ons field is visible, but saving a non-empty Add Ons value needs the new column.
 - A signed-in user can still see their own name or email on an assignee chip.
 - Names for other assignees, for roles that cannot read other profiles, need `assignee_display_names()`.
+
+Until `20261225180000_implementation_exclusive_tags.sql` is applied:
+
+- Existing units stay tagged to their current implementation.
+- Setup and QA tag pickers show that the exclusive-tags migration is needed.
+- Instruction exclusivity is enforced in the UI. The database unique link and retag triggers start after the migration is applied.
