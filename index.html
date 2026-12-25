@@ -50,6 +50,7 @@
       font: inherit;
       color: inherit;
     }
+    [hidden] { display: none !important; }
 
     button {
       cursor: pointer;
@@ -1133,6 +1134,16 @@
     .modal.modal-wide {
       max-width: 560px;
     }
+    #maintenance-modal.modal-wide {
+      max-width: 46rem;
+      width: min(46rem, 96vw);
+      max-height: 88vh;
+    }
+    #maintenance-modal .admin-list,
+    #maintenance-modal #maint-roles-body {
+      max-height: min(62vh, 34rem);
+      overflow-y: auto;
+    }
 
     .confirm-message {
       color: var(--text-muted);
@@ -1839,9 +1850,6 @@
       max-width: 16rem;
       line-height: 1.25;
     }
-    @media (min-width: 1100px) {
-      .header-workflow { display: inline; }
-    }
     .instr-check-grid {
       display: flex;
       flex-wrap: wrap;
@@ -1900,21 +1908,32 @@
       background: var(--bg-input);
       flex-shrink: 1;
       min-width: 0;
-      max-width: min(36rem, 48vw);
+      max-width: min(72rem, 78vw);
+      overflow-x: auto;
+      flex-wrap: wrap;
+      border-radius: 14px;
     }
     .module-nav button {
       appearance: none;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 650;
-      padding: 0.35rem 0.7rem;
+      padding: 0.35rem 0.55rem;
       border-radius: 999px;
       white-space: nowrap;
       cursor: pointer;
       line-height: 1.2;
     }
+    .module-nav button .stage-num {
+      display: inline-block;
+      min-width: 1rem;
+      margin-right: 0.2rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .module-nav button.active .stage-num { color: var(--accent); }
     .module-nav button:hover { color: var(--text); }
     .module-nav button.active {
       background: var(--accent-soft);
@@ -1923,13 +1942,135 @@
     }
     .module-nav button[hidden] { display: none !important; }
     @media (max-width: 1100px) {
-      .module-nav { max-width: min(28rem, 42vw); }
-      .module-nav button { font-size: 0.65rem; padding: 0.3rem 0.5rem; }
+      .module-nav { max-width: min(42rem, 58vw); }
+      .module-nav button { font-size: 0.62rem; padding: 0.3rem 0.45rem; }
     }
     @media (max-width: 720px) {
-      .module-nav { max-width: none; order: 3; flex-basis: 100%; justify-content: center; }
+      .module-nav { max-width: none; order: 3; flex-basis: 100%; justify-content: flex-start; }
       .header { flex-wrap: wrap; }
     }
+
+    /* Stage panels that keep the implementation sidebar */
+    .app.module-inventory,
+    .app.module-setup,
+    .app.module-qa,
+    .app.module-postgolive,
+    .app.module-hwsw {
+      grid-template-columns: var(--sidebar-w) 1fr;
+    }
+    .app.module-inventory #lineup,
+    .app.module-setup #lineup,
+    .app.module-qa #lineup,
+    .app.module-postgolive #lineup,
+    .app.module-hwsw #lineup,
+    .app.module-inventory #nav-lineup,
+    .app.module-setup #nav-lineup,
+    .app.module-qa #nav-lineup,
+    .app.module-postgolive #nav-lineup {
+      display: none !important;
+    }
+    .stage-banner {
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+    .stage-banner strong { color: var(--text); }
+    .stage-missing {
+      border-color: rgba(245, 166, 35, 0.45);
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .unit-grid, .day-grid, .qa-item-list, .issue-list, .trainee-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .unit-card, .day-card, .qa-item-card, .issue-card, .trainee-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      padding: 0.85rem 0.95rem;
+    }
+    .unit-card h3, .day-card h3, .qa-item-card h3, .issue-card h3, .trainee-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.95rem;
+    }
+    .unit-meta, .day-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .unit-meta span strong, .day-meta span strong { color: var(--text); font-weight: 600; }
+    .stage-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 0.55rem 0.75rem;
+      margin: 0.75rem 0;
+    }
+    .stage-form .form-group { margin: 0; }
+    .stage-form .span-2 { grid-column: 1 / -1; }
+    .stage-form input, .stage-form select, .stage-form textarea,
+    .day-card select, .day-card textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.55rem;
+      color: var(--text);
+    }
+    .stage-form label, .day-card label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .stage-form .check-line {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 2.2rem;
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+    .stage-form .check-line input { width: auto; }
+    .header-workflow {
+      max-width: 14rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stage-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.55rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 650;
+      background: var(--bg-hover);
+      color: var(--text-muted);
+    }
+    .pill.ok, .pill.pass, .pill.done { background: var(--success-soft); color: var(--success); }
+    .pill.issue, .pill.fail, .pill.pending { background: var(--warning-soft); color: var(--warning); }
+    .pill.open { background: var(--danger-soft); color: var(--danger); }
+    .activity-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .activity-row:last-child { border-bottom: none; }
+    .day-tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.5rem 0 0.75rem; }
+    .day-tabs button.active { background: var(--accent-soft); color: var(--accent); }
 
     /* Instructions as in-app module panel (not modal) */
     #module-instructions {
@@ -2369,10 +2510,13 @@
           <button type="button" class="header-fullname" id="header-fullname" hidden title="Edit your Profile" aria-label="Edit your Profile"></button>
         </span>
       </h1>
-      <nav class="module-nav" id="module-nav" aria-label="Checklist Hub modules">
-        <button type="button" data-module="hwsw" title="Hardware & Software Checklist">Hardware &amp; Software</button>
-        <button type="button" data-module="instructions" id="module-tab-instructions" title="Implementation Instructions (Travel Order / Client Itinerary)" hidden>Instructions</button>
-        <button type="button" data-module="implementation" class="active" title="Implementation Checklist — assign, execute, lineup">Implementation Checklist</button>
+      <nav class="module-nav" id="module-nav" aria-label="Checklist Hub stages">
+        <button type="button" data-module="inventory" title="Stage 1 — Admin lists hardware and software"><span class="stage-num">1</span>Hardware &amp; Software</button>
+        <button type="button" data-module="setup" title="Stage 2 — Setup Team install, test, and double-check"><span class="stage-num">2</span>Setup</button>
+        <button type="button" data-module="qa" title="Stage 3 — QA Checker compliance"><span class="stage-num">3</span>QA</button>
+        <button type="button" data-module="instructions" id="module-tab-instructions" title="Stage 4 — Sales Implementation Instruction"><span class="stage-num">4</span>Instructions</button>
+        <button type="button" data-module="implementation" class="active" title="Stage 5 — Implementation Checklist, Done/Pending, training"><span class="stage-num">5</span>Implementation</button>
+        <button type="button" data-module="postgolive" title="Stage 6 — Post-Go-Live Monitoring"><span class="stage-num">6</span>Post-Go-Live</button>
       </nav>
       <div class="header-actions">
         <span class="sync-status syncing" id="sync-status" title="Connecting…">
@@ -2385,6 +2529,9 @@
         <span class="header-workflow" id="header-workflow" title="Active module">Implementation Checklist</span>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-instructions" title="Open Instructions module" hidden>
           Instructions
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-maintenance" title="Admin Maintenance: Hardware, Software, Users, Roles" hidden>
+          Maintenance
         </button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-setup" title="Manage Company / Client / Branch / Software masters" hidden>
           Setup
@@ -2444,7 +2591,7 @@
     <section class="module-panel" id="module-instructions" hidden aria-labelledby="instructions-title">
       <div id="instructions-modal">
         <h3 id="instructions-title">Implementation Instructions</h3>
-        <p class="workflow-hint">Travel Order / Client Itinerary — created by Sales. Checklists can link to an instruction later. Helpdesk assigns; Implementation Team executes.</p>
+        <p class="workflow-hint">Stage 4 — Sales Travel Order / Client Itinerary, including delivery and implementation schedule. Checklists can link to an instruction. Helpdesk assigns; Implementation Team executes.</p>
         <div class="admin-tabs" role="tablist" id="instructions-tabs">
           <button type="button" class="active" data-instr-tab="list">List</button>
           <button type="button" data-instr-tab="form" id="instr-tab-form">New / Edit</button>
@@ -2576,7 +2723,7 @@
   <div class="modal-backdrop" id="admin-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
     <div class="modal modal-wide" id="admin-modal">
       <h3 id="admin-title">Groups &amp; departments</h3>
-      <p class="workflow-hint" id="workflow-hint">Workflow: <strong>Sales</strong> creates Implementation Instructions → <strong>Helpdesk</strong> assigns checklists → <strong>Implementation Team</strong> executes. Capability badges below are read from DB flags (Super Admin can toggle).</p>
+      <p class="workflow-hint" id="workflow-hint">Workflow: <strong>Admin</strong> lists hardware/software → <strong>Setup Team</strong> installs and tests → <strong>QA Checker</strong> records compliance → <strong>Sales</strong> writes the Implementation Instruction → <strong>Helpdesk</strong> assigns → <strong>Implementation Team</strong> sets up and trains → Post-Go-Live monitoring. Capability badges below are read from DB flags (Super Admin can toggle).</p>
       <div class="admin-tabs" role="tablist">
         <button type="button" class="active" data-admin-tab="groups">Groups</button>
         <button type="button" data-admin-tab="members">Members</button>
@@ -2673,6 +2820,49 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="setup-refresh">Refresh</button>
         <button type="button" class="btn btn-primary" id="setup-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance (admin + super_admin) -->
+  <div class="modal-backdrop" id="maintenance-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="maintenance-title">
+    <div class="modal modal-wide" id="maintenance-modal">
+      <h3 id="maintenance-title">Maintenance</h3>
+      <p class="meta" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.75rem">Admin / Super Admin — manage reusable hardware, software masters, user accounts, and roles. Super Admin protections for role changes, activate, and deactivate stay in place.</p>
+      <div class="admin-tabs" role="tablist" id="maintenance-tabs">
+        <button type="button" class="active" data-maint-tab="hardware">Hardware</button>
+        <button type="button" data-maint-tab="software">Software</button>
+        <button type="button" data-maint-tab="users">Users</button>
+        <button type="button" data-maint-tab="roles">Roles</button>
+      </div>
+      <div id="maint-panel-hardware" class="admin-section active">
+        <p class="meta" id="maint-hardware-hint" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">Reusable hardware types for Stage 1. Existing unit types stay available even if this list is empty.</p>
+        <div class="admin-row">
+          <input id="maint-hardware-name" maxlength="120" placeholder="Hardware type e.g. Cashier POS" />
+          <input id="maint-hardware-notes" maxlength="200" placeholder="Notes (optional)" />
+          <button type="button" class="btn btn-primary btn-sm" id="maint-hardware-add">Add</button>
+        </div>
+        <ul class="admin-list" id="maint-hardware-list"></ul>
+      </div>
+      <div id="maint-panel-software" class="admin-section">
+        <p class="meta" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">Same Software master used by Setup. Existing software records stay in this list.</p>
+        <div class="admin-row">
+          <input id="maint-software-name" maxlength="120" placeholder="Software name e.g. Point of Sale" />
+          <button type="button" class="btn btn-primary btn-sm" id="maint-software-add">Add</button>
+        </div>
+        <ul class="admin-list" id="maint-software-list"></ul>
+      </div>
+      <div id="maint-panel-users" class="admin-section">
+        <p class="meta" id="maint-users-hint" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">User accounts. Super Admin can change Admin/User roles and activate or deactivate accounts.</p>
+        <ul class="admin-list users-list" id="maint-users-list"></ul>
+      </div>
+      <div id="maint-panel-roles" class="admin-section">
+        <p class="meta" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">Account roles are Super Admin, Admin, and User. Groups act as team roles. Super Admin protections are unchanged.</p>
+        <div id="maint-roles-body"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="maintenance-refresh">Refresh</button>
+        <button type="button" class="btn btn-primary" id="maintenance-close">Close</button>
       </div>
     </div>
   </div>
@@ -2784,10 +2974,10 @@
   let profileIsActive = true;
   /** @type {{ project: Set<string>, task: Set<string> }} */
   let pendingDeleteIds = { project: new Set(), task: new Set() };
-  /** @type {{ id: string, name: string, description: string, canCreateImplementation?: boolean, canAssignImplementation?: boolean, canExecuteChecklist?: boolean }[]} */
+  /** @type {{ id: string, name: string, description: string, canCreateImplementation?: boolean, canAssignImplementation?: boolean, canExecuteChecklist?: boolean, canSetupUnits?: boolean, canQaCompliance?: boolean, canMonitorGolive?: boolean, canHdSupport?: boolean }[]} */
   let groups = [];
   /** Group workflow capabilities for the signed-in user (RPC or derived). */
-  let myCaps = { create: false, assign: false, execute: false };
+  let myCaps = { create: false, assign: false, execute: false, setup: false, qa: false, golive: false, hd: false };
   /** @type {any[]} */
   let instructions = [];
   let editingInstructionId = null;
@@ -2809,6 +2999,8 @@
   let assignableProfiles = [];
   /** @type {{ companies: {id:string,name:string}[], clients: {id:string,name:string,company_id?:string|null}[], software: {id:string,name:string}[], branches: {id:string,name:string,client_id?:string|null}[] }} */
   let setupMasters = { companies: [], clients: [], software: [], branches: [] };
+  let hardwareMasters = [];
+  let hardwareMasterReady = false;
 
   /** Map legacy UI/DB roles → canonical v2 roles. */
   function normalizeRole(role) {
@@ -2843,6 +3035,21 @@
     if (!projectId) return !!myCaps.execute;
     const uid = currentUserId();
     return !!(uid && projectAssignees.some((a) => a.projectId === projectId && a.userId === uid));
+  }
+  function canSetupUnits() {
+    return isAdminRole() || !!myCaps.setup;
+  }
+  function canQaCompliance() {
+    return isAdminRole() || !!myCaps.qa;
+  }
+  function canMonitorGolive() {
+    return isAdminRole() || !!myCaps.golive || !!myCaps.execute;
+  }
+  function canHdSupport() {
+    return isAdminRole() || !!myCaps.hd || !!myCaps.assign;
+  }
+  function canViewInstructions() {
+    return true;
   }
   function isProjectAssignee(projectId) {
     const uid = currentUserId();
@@ -3605,6 +3812,10 @@
         canCreateImplementation: !!r.can_create_implementation,
         canAssignImplementation: !!r.can_assign_implementation,
         canExecuteChecklist: !!r.can_execute_checklist,
+        canSetupUnits: !!r.can_setup_units,
+        canQaCompliance: !!r.can_qa_compliance,
+        canMonitorGolive: !!r.can_monitor_golive,
+        canHdSupport: !!r.can_hd_support,
       }));
     } catch (err) {
       console.error('fetch groups failed:', err);
@@ -3638,24 +3849,38 @@
   }
 
   async function refreshMyCapabilities() {
-    myCaps = { create: isAdminRole(), assign: isAdminRole(), execute: isAdminRole() };
+    myCaps = { create: isAdminRole(), assign: isAdminRole(), execute: isAdminRole(), setup: isAdminRole(), qa: isAdminRole(), golive: isAdminRole(), hd: isAdminRole() };
     try {
       if (!supabase || !session?.user) return myCaps;
-      const [cRes, aRes, eRes] = await Promise.all([
+      const [cRes, aRes, eRes, sRes, qRes, gRes, hRes] = await Promise.all([
         supabase.rpc('can_create_implementation'),
         supabase.rpc('can_assign_implementation'),
         supabase.rpc('can_execute_checklist'),
+        supabase.rpc('can_setup_units'),
+        supabase.rpc('can_qa_compliance'),
+        supabase.rpc('can_monitor_golive'),
+        supabase.rpc('can_hd_support'),
       ]);
       if (!cRes.error) myCaps.create = !!cRes.data;
       if (!aRes.error) myCaps.assign = !!aRes.data;
       if (!eRes.error) myCaps.execute = !!eRes.data;
+      if (!sRes.error) myCaps.setup = !!sRes.data;
+      if (!qRes.error) myCaps.qa = !!qRes.data;
+      if (!gRes.error) myCaps.golive = !!gRes.data;
+      if (!hRes.error) myCaps.hd = !!hRes.data;
     } catch (err) {
       console.warn('capability RPCs failed; deriving from group flags', err);
+    }
+    {
       const uid = currentUserId();
       const mine = groups.filter((g) => groupMembers.some((m) => m.groupId === g.id && m.userId === uid));
-      myCaps.create = isAdminRole() || mine.some((g) => g.canCreateImplementation);
-      myCaps.assign = isAdminRole() || mine.some((g) => g.canAssignImplementation);
-      myCaps.execute = isAdminRole() || mine.some((g) => g.canExecuteChecklist);
+      if (!myCaps.create) myCaps.create = isAdminRole() || mine.some((g) => g.canCreateImplementation);
+      if (!myCaps.assign) myCaps.assign = isAdminRole() || mine.some((g) => g.canAssignImplementation);
+      if (!myCaps.execute) myCaps.execute = isAdminRole() || mine.some((g) => g.canExecuteChecklist);
+      if (!myCaps.setup) myCaps.setup = isAdminRole() || mine.some((g) => g.canSetupUnits);
+      if (!myCaps.qa) myCaps.qa = isAdminRole() || mine.some((g) => g.canQaCompliance);
+      if (!myCaps.golive) myCaps.golive = isAdminRole() || mine.some((g) => g.canMonitorGolive || g.canExecuteChecklist);
+      if (!myCaps.hd) myCaps.hd = isAdminRole() || mine.some((g) => g.canHdSupport || g.canAssignImplementation);
     }
     return myCaps;
   }
@@ -3670,6 +3895,7 @@
     }
     if (canManageStructure() || canAssignImplementation()) await fetchAssignableProfiles();
     await loadSetupMasters();
+    await loadHardwareMasters();
     await fetchInstructions();
     const [projRes, taskRes] = await Promise.all([
       supabase.from('projects').select('*').order('created_at', { ascending: true }),
@@ -3684,8 +3910,9 @@
     await fetchProjectAssignees();
     await fetchTaskRemarks();
 
-    // Pure Users (no create/assign caps) only see assigned checklists
-    if (!isAdminRole() && !canCreateImplementation() && !canAssignImplementation()) {
+    // Pure Users (no stage caps) only see assigned checklists
+    if (!isAdminRole() && !canCreateImplementation() && !canAssignImplementation()
+        && !canSetupUnits() && !canQaCompliance() && !canExecuteChecklist() && !canHdSupport()) {
       const uid = currentUserId();
       const allowed = new Set(
         projectAssignees.filter((a) => a.userId === uid).map((a) => a.projectId)
@@ -3700,6 +3927,7 @@
     }
 
     await fetchTaskQaChecks();
+    if (typeof fetchStageData === 'function') await fetchStageData();
 
     cacheWrite();
     setSync('connected', 'Connected');
@@ -4908,6 +5136,7 @@
     const badge = document.getElementById('user-role-badge');
     const approvalsBtn = document.getElementById('btn-delete-approvals');
     const setupBtn = document.getElementById('btn-setup');
+    const maintBtn = document.getElementById('btn-maintenance');
     const instrBtn = document.getElementById('btn-instructions');
     const adminBtn = document.getElementById('btn-admin');
     const usersBtn = document.getElementById('btn-users');
@@ -4936,12 +5165,9 @@
     // Instructions reached via module switcher; keep legacy button hidden
     if (instrBtn) instrBtn.hidden = true;
     const instrTab = document.getElementById('module-tab-instructions');
-    if (instrTab) instrTab.hidden = !canCreateImplementation();
+    if (instrTab) instrTab.hidden = false;
     if (setupBtn) setupBtn.hidden = !canCreateImplementation();
-    // If Instructions tab becomes unavailable while active, bounce back
-    if (!canCreateImplementation() && getActiveModule() === 'instructions') {
-      try { sessionStorage.setItem('checklistHub.activeModule', 'implementation'); } catch (_) {}
-    }
+    if (maintBtn) maintBtn.hidden = !isAdminRole();
     try { applyModuleUI(); } catch (_) {}
     if (adminBtn) adminBtn.hidden = !isSuperAdmin();
     if (usersBtn) usersBtn.hidden = !isSuperAdmin();
@@ -5587,17 +5813,23 @@
   function renderInstructionsList() {
     const list = document.getElementById('instructions-list');
     if (!list) return;
+    const newBtn = document.getElementById('instr-new');
+    const formTab = document.getElementById('instr-tab-form');
+    if (newBtn) newBtn.hidden = !canCreateImplementation();
+    if (formTab) formTab.hidden = !canCreateImplementation();
     if (!instructions.length) {
       list.innerHTML = '<li><span class="meta">No instructions yet. Create a Travel Order / Client Itinerary.</span></li>';
       return;
     }
     list.innerHTML = instructions.map((ins) => {
       const meta = [ins.client_name || ins.company, ins.status, ins.training_days].filter(Boolean).join(' · ');
+      const schedule = [ins.day1_schedule, ins.day2_schedule, ins.day3_schedule, ins.target_opening_date ? ('Opening ' + ins.target_opening_date) : ''].filter(Boolean).join(' · ');
       return '<li><div><strong>' + escapeHtml(ins.title || 'Untitled') + '</strong>'
         + '<div class="meta">' + escapeHtml(meta) + '</div>'
+        + (schedule ? '<div class="meta">Delivery / implementation: ' + escapeHtml(schedule) + '</div>' : '')
         + (ins.address ? '<div class="meta">' + escapeHtml(ins.address) + '</div>' : '')
         + '</div><div class="ap-actions">'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-edit-instr="' + escapeHtml(ins.id) + '">Edit</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-edit-instr="' + escapeHtml(ins.id) + '">' + (canCreateImplementation() ? 'Edit' : 'View') + '</button>'
         + (isAdminRole() ? '<button type="button" class="btn btn-danger btn-sm" data-del-instr="' + escapeHtml(ins.id) + '">Delete</button>' : '')
         + '</div></li>';
     }).join('');
@@ -5609,30 +5841,35 @@
     });
   }
 
-  // ── Top-level modules: hwsw | instructions | implementation ──
+  // ── Top-level stages in process order ──
   const ACTIVE_MODULE_KEY = 'checklistHub.activeModule';
+  const STAGE_MODULES = ['inventory', 'setup', 'qa', 'instructions', 'implementation', 'postgolive'];
   const MODULE_WORKFLOW = {
-    hwsw: 'Hardware & Software Checklist',
-    instructions: 'Implementation Instructions — Travel Order / Client Itinerary',
-    implementation: 'Implementation Checklist — Assign · Execute · Lineup',
+    inventory: 'Stage 1 — Admin lists hardware and software',
+    hwsw: 'Stage 1 — Admin lists hardware and software',
+    setup: 'Stage 2 — Setup Team install, test, and double-check',
+    qa: 'Stage 3 — QA Checker compliance with standards and procedures',
+    instructions: 'Stage 4 — Implementation Instructions — Travel Order / Client Itinerary',
+    implementation: 'Stage 5 — Implementation Checklist — Done / Pending · Training',
+    postgolive: 'Stage 6 — Post-Go-Live Monitoring and Validation (7 days)',
   };
+
+  function normalizeModule(mod) {
+    if (mod === 'hwsw') return 'inventory';
+    if (STAGE_MODULES.includes(mod)) return mod;
+    return 'implementation';
+  }
 
   function getActiveModule() {
     try {
-      const m = sessionStorage.getItem(ACTIVE_MODULE_KEY);
-      if (m === 'hwsw' || m === 'instructions' || m === 'implementation') return m;
+      return normalizeModule(sessionStorage.getItem(ACTIVE_MODULE_KEY));
     } catch (_) {}
     return 'implementation';
   }
 
   function setActiveModule(mod, opts) {
     const silent = opts && opts.silent;
-    if (mod !== 'hwsw' && mod !== 'instructions' && mod !== 'implementation') {
-      mod = 'implementation';
-    }
-    if (mod === 'instructions' && typeof canCreateImplementation === 'function' && !canCreateImplementation()) {
-      mod = 'implementation';
-    }
+    mod = normalizeModule(mod);
     try { sessionStorage.setItem(ACTIVE_MODULE_KEY, mod); } catch (_) {}
     applyModuleUI();
     if (mod === 'instructions' && !silent) {
@@ -5646,7 +5883,7 @@
     const mod = getActiveModule();
     const app = document.getElementById('app');
     if (app) {
-      app.classList.remove('module-hwsw', 'module-instructions', 'module-implementation');
+      app.classList.remove('module-hwsw', 'module-inventory', 'module-setup', 'module-qa', 'module-instructions', 'module-implementation', 'module-postgolive');
       app.classList.add('module-' + mod);
     }
     document.querySelectorAll('#module-nav [data-module]').forEach((b) => {
@@ -5662,11 +5899,17 @@
     if (instrPanel) instrPanel.hidden = mod !== 'instructions';
     const bd = document.getElementById('instructions-backdrop');
     if (bd) bd.hidden = true;
-    // Sidebar title stays "Implementations" (needed to pick site for hwsw too)
     const mainEl = document.getElementById('main');
+    if (mainEl) mainEl.scrollTop = 0;
     if (mainEl) {
-      mainEl.setAttribute('aria-label',
-        mod === 'hwsw' ? 'Hardware & Software checklist items' : 'Implementation checklist items');
+      const labels = {
+        inventory: 'Hardware and software units',
+        setup: 'Setup Team checks',
+        qa: 'QA compliance',
+        implementation: 'Implementation checklist items',
+        postgolive: 'Post-go-live monitoring',
+      };
+      mainEl.setAttribute('aria-label', labels[mod] || 'Implementation checklist items');
     }
   }
 
@@ -5682,17 +5925,12 @@
   }
 
   async function openInstructions() {
-    if (!canCreateImplementation()) {
-      alert('Only Sales (create capability) or Admin / Super Admin can manage Implementation Instructions.');
-      return;
-    }
     setActiveModule('instructions');
   }
   function closeInstructions() {
     editingInstructionId = null;
     const bd = document.getElementById('instructions-backdrop');
     if (bd) bd.hidden = true;
-    // Leave Instructions module → return to Implementation Checklist
     if (getActiveModule() === 'instructions') setActiveModule('implementation');
   }
   async function openInstructionForm(id) {
@@ -5702,10 +5940,16 @@
     const wrap = document.getElementById('instructions-form-wrap');
     wrap.innerHTML = instructionFormHtml(id ? ins : emptyInstruction());
     try { wireSetupMasterSelects(wrap); } catch (_) {}
+    if (!canCreateImplementation()) {
+      wrap.querySelectorAll('input, select, textarea').forEach((el) => { el.disabled = true; });
+    }
     switchInstrTab('form');
   }
   async function saveInstructionForm() {
-    if (!canCreateImplementation()) return;
+    if (!canCreateImplementation()) {
+      alert('Only Sales (create capability) or Admin / Super Admin can save Implementation Instructions.');
+      return;
+    }
     const payload = readInstructionForm();
     if (!payload.title) { alert('Enter a title or client/company name.'); return; }
     try {
@@ -5792,6 +6036,10 @@
           ['create', 'Create', !!g.canCreateImplementation],
           ['assign', 'Assign', !!g.canAssignImplementation],
           ['execute', 'Execute', !!g.canExecuteChecklist],
+          ['setup', 'Setup', !!g.canSetupUnits],
+          ['qa', 'QA', !!g.canQaCompliance],
+          ['golive', 'Go-Live', !!g.canMonitorGolive],
+          ['hd', 'HD', !!g.canHdSupport],
         ].map(([key, label, on]) => {
           const cls = 'cap-badge' + (on ? ' on' : '') + (isSuperAdmin() ? ' btnish' : '');
           const title = isSuperAdmin() ? 'Click to toggle ' + label : label + (on ? ' enabled' : ' off');
@@ -5883,10 +6131,23 @@
       create: 'can_create_implementation',
       assign: 'can_assign_implementation',
       execute: 'can_execute_checklist',
+      setup: 'can_setup_units',
+      qa: 'can_qa_compliance',
+      golive: 'can_monitor_golive',
+      hd: 'can_hd_support',
+    };
+    const camelMap = {
+      create: 'canCreateImplementation',
+      assign: 'canAssignImplementation',
+      execute: 'canExecuteChecklist',
+      setup: 'canSetupUnits',
+      qa: 'canQaCompliance',
+      golive: 'canMonitorGolive',
+      hd: 'canHdSupport',
     };
     const col = map[key];
     if (!col) return;
-    const camel = key === 'create' ? 'canCreateImplementation' : (key === 'assign' ? 'canAssignImplementation' : 'canExecuteChecklist');
+    const camel = camelMap[key];
     const next = !g[camel];
     try {
       await runSync('Updating capability…', async () => {
@@ -5916,6 +6177,10 @@
           canCreateImplementation: !!data.can_create_implementation,
           canAssignImplementation: !!data.can_assign_implementation,
           canExecuteChecklist: !!data.can_execute_checklist,
+          canSetupUnits: !!data.can_setup_units,
+          canQaCompliance: !!data.can_qa_compliance,
+          canMonitorGolive: !!data.can_monitor_golive,
+          canHdSupport: !!data.can_hd_support,
         });
         groups.sort((a, b) => a.name.localeCompare(b.name));
         await writeAudit({
@@ -6153,6 +6418,40 @@
       setupMasters = empty;
     }
     return setupMasters;
+  }
+
+  async function loadHardwareMasters() {
+    hardwareMasters = [];
+    hardwareMasterReady = false;
+    if (!supabase) return hardwareMasters;
+    try {
+      const { data, error } = await supabase.from('setup_hardware').select('id, name, notes').order('name', { ascending: true });
+      if (error) throw error;
+      hardwareMasters = data || [];
+      hardwareMasterReady = true;
+    } catch (err) {
+      console.warn('setup_hardware is unavailable until the Maintenance migration is applied:', err);
+      hardwareMasters = [];
+      hardwareMasterReady = false;
+    }
+    return hardwareMasters;
+  }
+
+  function unitTypeChoices(current) {
+    const names = [];
+    const seen = new Set();
+    const add = (name) => {
+      const n = String(name || '').trim();
+      if (!n) return;
+      const key = n.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      names.push(n);
+    };
+    hardwareMasters.forEach((r) => add(r.name));
+    UNIT_TYPES.forEach(add);
+    add(current);
+    return names;
   }
 
   function setupCompanyNameById(id) {
@@ -6702,6 +7001,184 @@
   }
 
 
+  // ── Maintenance (admin + super_admin) ──
+  function canOpenMaintenance() {
+    return isAdminRole();
+  }
+  function openMaintenance() {
+    if (!canOpenMaintenance()) return;
+    document.getElementById('maintenance-backdrop').hidden = false;
+    switchMaintenanceTab('hardware');
+    refreshMaintenance();
+  }
+  function closeMaintenance() {
+    const el = document.getElementById('maintenance-backdrop');
+    if (el) el.hidden = true;
+  }
+  function switchMaintenanceTab(tab) {
+    document.querySelectorAll('#maintenance-tabs button').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-maint-tab') === tab);
+    });
+    ['hardware', 'software', 'users', 'roles'].forEach((t) => {
+      const panel = document.getElementById('maint-panel-' + t);
+      if (panel) panel.classList.toggle('active', t === tab);
+    });
+  }
+  async function refreshMaintenance() {
+    await loadHardwareMasters();
+    await loadSetupMasters();
+    renderHardwareMasterList();
+    renderMaintenanceSoftwareList();
+    await loadUsersAdminList('maint-users-list');
+    await renderMaintenanceRoles();
+  }
+  function renderHardwareMasterList() {
+    const list = document.getElementById('maint-hardware-list');
+    const hint = document.getElementById('maint-hardware-hint');
+    if (!list) return;
+    if (!hardwareMasterReady) {
+      if (hint) hint.textContent = 'Apply supabase/migrations/20261225153000_maintenance_hardware_master.sql before Hardware Maintenance can save. Stage 1 still uses the existing unit types.';
+      list.innerHTML = '<li><span class="meta">Hardware master table is not available yet. Stage 1 continues to use POS Server, Cashier POS, Ordering POS, Printer, Switch Hub, KDS, Dispatch, and Other.</span></li>';
+      return;
+    }
+    if (hint) hint.textContent = 'Reusable hardware types for Stage 1. Existing unit types stay available even if this list is empty.';
+    if (!hardwareMasters.length) {
+      list.innerHTML = '<li><span class="meta">No hardware types yet. Add one above.</span></li>';
+      return;
+    }
+    list.innerHTML = hardwareMasters.map((r) =>
+      '<li><div><div>' + escapeHtml(r.name) + '</div>'
+      + (r.notes ? '<div class="meta">' + escapeHtml(r.notes) + '</div>' : '')
+      + '</div><button type="button" class="btn btn-ghost btn-sm" data-hw-del="' + escapeHtml(r.id) + '" data-hw-name="' + escapeHtml(r.name) + '">Delete</button></li>'
+    ).join('');
+    list.querySelectorAll('[data-hw-del]').forEach((btn) => {
+      btn.addEventListener('click', () => deleteHardwareMaster(btn.getAttribute('data-hw-del'), btn.getAttribute('data-hw-name')));
+    });
+  }
+  function renderMaintenanceSoftwareList() {
+    const list = document.getElementById('maint-software-list');
+    if (!list) return;
+    const rows = setupMasters.software || [];
+    if (!rows.length) {
+      list.innerHTML = '<li><span class="meta">No software masters yet. Add one above.</span></li>';
+      return;
+    }
+    list.innerHTML = rows.map((r) =>
+      '<li><div><div>' + escapeHtml(r.name) + '</div></div>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-setup-del="software" data-setup-id="' + escapeHtml(r.id) + '" data-setup-name="' + escapeHtml(r.name) + '">Delete</button></li>'
+    ).join('');
+    list.querySelectorAll('[data-setup-del]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await deleteSetupMaster(btn.getAttribute('data-setup-del'), btn.getAttribute('data-setup-id'), btn.getAttribute('data-setup-name'));
+        renderMaintenanceSoftwareList();
+      });
+    });
+  }
+  async function addHardwareMaster() {
+    if (!isAdminRole()) return;
+    const name = (document.getElementById('maint-hardware-name')?.value || '').trim();
+    const notes = (document.getElementById('maint-hardware-notes')?.value || '').trim();
+    if (!name) { alert('Enter a hardware type.'); return; }
+    try {
+      const { error } = await supabase.from('setup_hardware').insert({
+        name,
+        notes,
+        created_by: currentUserId(),
+      });
+      if (error) throw error;
+      document.getElementById('maint-hardware-name').value = '';
+      document.getElementById('maint-hardware-notes').value = '';
+      await writeAudit({ action: 'hardware_master.create', entityType: 'setup_hardware', entityLabel: name, details: { notes } });
+      await loadHardwareMasters();
+      renderHardwareMasterList();
+      showSuccessToast('Hardware type added successfully');
+    } catch (err) {
+      alert('Could not add hardware type: ' + (err.message || 'unknown error') + '. Apply the Maintenance hardware migration if the table is missing.');
+    }
+  }
+  async function deleteHardwareMaster(id, name) {
+    if (!isAdminRole() || !id) return;
+    const ok = await confirmAction({
+      title: 'Delete hardware type?',
+      message: 'Remove <strong>' + escapeHtml(name || '') + '</strong> from the hardware master? Existing Stage 1 units keep their saved type.',
+      confirmLabel: 'Delete',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      const { error } = await supabase.from('setup_hardware').delete().eq('id', id);
+      if (error) throw error;
+      await loadHardwareMasters();
+      renderHardwareMasterList();
+    } catch (err) {
+      alert('Could not delete hardware type: ' + (err.message || 'unknown error'));
+    }
+  }
+  async function addMaintenanceSoftware() {
+    if (!canCreateImplementation()) return;
+    const input = document.getElementById('maint-software-name');
+    const name = (input?.value || '').trim();
+    if (!name) { alert('Enter a software name.'); return; }
+    try {
+      await insertSetupMaster('software', name);
+      if (input) input.value = '';
+      await loadSetupMasters();
+      renderMaintenanceSoftwareList();
+      renderSetupList('software');
+      showSuccessToast('Software added successfully');
+    } catch (err) {
+      alert('Could not add software: ' + (err.message || 'unknown error'));
+    }
+  }
+  async function renderMaintenanceRoles() {
+    const body = document.getElementById('maint-roles-body');
+    if (!body) return;
+    const accountRoles = [
+      ['super_admin', 'Super Admin', 'Full access, including users, groups, deletes, activate, and deactivate.'],
+      ['admin', 'Admin', 'Create and assign work, manage Setup and Maintenance masters. Cannot approve deletes or change Super Admin protections.'],
+      ['user', 'User', 'Works assigned checklists according to group capabilities.'],
+    ];
+    let profiles = knownProfiles.slice();
+    if (isAdminRole() && supabase) {
+      try {
+        const { data, error } = await supabase.from('profiles').select('user_id, email, role, full_name, is_active').order('email', { ascending: true });
+        if (!error && data) {
+          profiles = data;
+          knownProfiles = data;
+        }
+      } catch (_) {}
+    }
+    const roleCards = accountRoles.map(([key, label, desc]) => {
+      const holders = profiles.filter((p) => normalizeRole(p.role) === key);
+      return '<article class="unit-card"><h3>' + escapeHtml(label) + '</h3><p class="meta">' + escapeHtml(desc) + '</p><p class="meta">'
+        + (holders.length ? holders.map((p) => escapeHtml(p.email || p.full_name || p.user_id)).join(', ') : 'No accounts')
+        + '</p></article>';
+    }).join('');
+    const teamCards = (groups || []).map((g) => {
+      const members = groupMembers.filter((m) => m.groupId === g.id).length;
+      const caps = [
+        g.canCreateImplementation ? 'Create' : '',
+        g.canAssignImplementation ? 'Assign' : '',
+        g.canExecuteChecklist ? 'Execute' : '',
+        g.canSetupUnits ? 'Setup' : '',
+        g.canQaCompliance ? 'QA' : '',
+        g.canMonitorGolive ? 'Go-Live' : '',
+        g.canHdSupport ? 'HD' : '',
+      ].filter(Boolean).join(', ') || 'No stage flags';
+      return '<article class="unit-card"><h3>' + escapeHtml(g.name) + ' <span class="pill">Team role</span></h3>'
+        + '<p class="meta">' + escapeHtml(g.description || '') + '</p>'
+        + '<p class="meta">' + members + ' member(s) · ' + escapeHtml(caps) + '</p></article>';
+    }).join('');
+    let manageHtml = '<p class="meta">Only Super Admin can change account roles or activate/deactivate users. Super Admin accounts cannot be demoted here.</p>';
+    if (isSuperAdmin()) {
+      manageHtml = '<h4 style="margin:0.85rem 0 0.4rem">Change account role</h4><ul class="admin-list users-list" id="maint-roles-users"></ul>';
+    }
+    body.innerHTML = '<h4 style="margin:0 0 0.4rem">Account roles</h4><div class="unit-grid">' + roleCards + '</div>'
+      + '<h4 style="margin:0.85rem 0 0.4rem">Team roles (groups)</h4><div class="unit-grid">' + (teamCards || '<p class="meta">No groups yet.</p>') + '</div>'
+      + manageHtml;
+    if (isSuperAdmin()) await loadUsersAdminList('maint-roles-users');
+  }
+
   // ── Users admin (super_admin) ──
   function openUsersAdmin() {
     if (!isSuperAdmin()) return;
@@ -6711,15 +7188,16 @@
   function closeUsersAdmin() {
     document.getElementById('users-backdrop').hidden = true;
   }
-  async function loadUsersAdminList() {
-    const list = document.getElementById('users-list');
+  async function loadUsersAdminList(listId) {
+    const list = document.getElementById(listId || 'users-list');
     if (!list) return;
     list.innerHTML = '<li><span class="meta">Loading…</span></li>';
     try {
-      if (!isSuperAdmin()) {
-        list.innerHTML = '<li><span class="meta">Only Super Admins can manage users.</span></li>';
+      if (!isAdminRole()) {
+        list.innerHTML = '<li><span class="meta">Only Admin and Super Admin can view users.</span></li>';
         return;
       }
+      const canManage = isSuperAdmin();
       const { data, error } = await supabase
         .from('profiles')
         .select('user_id, email, role, full_name, is_active')
@@ -6738,34 +7216,41 @@
         const roleOpts = ['admin', 'user'].map((r) =>
           '<option value="' + r + '"' + (role === r ? ' selected' : '') + '>' + (r === 'admin' ? 'Admin' : 'User') + '</option>'
         ).join('');
-        const roleControl = role === 'super_admin'
-          ? '<span class="meta">Super Admin</span>'
-          : ('<select data-user-role="' + escapeHtml(p.user_id) + '"' + (isSelf ? ' disabled' : '') + '>' + roleOpts + '</select>');
+        const roleControl = !canManage
+          ? '<span class="meta">' + escapeHtml(roleBadgeLabel(role)) + '</span>'
+          : (role === 'super_admin'
+            ? '<span class="meta">Super Admin</span>'
+            : ('<select data-user-role="' + escapeHtml(p.user_id) + '"' + (isSelf ? ' disabled' : '') + '>' + roleOpts + '</select>'));
+        const activeControl = !canManage
+          ? '<span class="meta">' + (active ? 'Active' : 'Inactive') + '</span>'
+          : ('<label class="active-toggle">' +
+                '<input type="checkbox" data-user-active="' + escapeHtml(p.user_id) + '"' +
+                  (active ? ' checked' : '') + (isSelf ? ' disabled' : '') + ' />' +
+                (active ? 'Active' : 'Inactive') +
+              '</label>');
         return (
           '<li>' +
             '<div><div>' + escapeHtml(p.email || p.user_id) + '</div>' +
             '<div class="meta">' + escapeHtml(p.full_name || '') + (isSelf ? ' · you' : '') + '</div></div>' +
             '<div class="users-actions">' +
               roleControl +
-              '<label class="active-toggle">' +
-                '<input type="checkbox" data-user-active="' + escapeHtml(p.user_id) + '"' +
-                  (active ? ' checked' : '') + (isSelf ? ' disabled' : '') + ' />' +
-                (active ? 'Active' : 'Inactive') +
-              '</label>' +
+              activeControl +
             '</div>' +
           '</li>'
         );
       }).join('');
-      list.querySelectorAll('[data-user-role]').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          updateUserRole(sel.getAttribute('data-user-role'), sel.value);
+      if (canManage) {
+        list.querySelectorAll('[data-user-role]').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            updateUserRole(sel.getAttribute('data-user-role'), sel.value);
+          });
         });
-      });
-      list.querySelectorAll('[data-user-active]').forEach((cb) => {
-        cb.addEventListener('change', () => {
-          updateUserActive(cb.getAttribute('data-user-active'), cb.checked);
+        list.querySelectorAll('[data-user-active]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            updateUserActive(cb.getAttribute('data-user-active'), cb.checked);
+          });
         });
-      });
+      }
     } catch (err) {
       console.error(err);
       list.innerHTML = '<li><span class="meta">Could not load users: ' + escapeHtml(err.message || 'error') + '</span></li>';
@@ -6778,8 +7263,14 @@
       loadUsersAdminList();
       return;
     }
+    if (!isSuperAdmin()) {
+      alert('Only Super Admin can change roles.');
+      return;
+    }
     if (!['admin', 'user'].includes(next)) {
       loadUsersAdminList();
+      loadUsersAdminList('maint-users-list');
+      loadUsersAdminList('maint-roles-users');
       return;
     }
     try {
@@ -6795,15 +7286,23 @@
         });
       });
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
+      await loadUsersAdminList('maint-roles-users');
     } catch (err) {
       alert('Could not update role: ' + (err.message || 'unknown error'));
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
     }
   }
   async function updateUserActive(userId, isActive) {
+    if (!isSuperAdmin()) {
+      alert('Only Super Admin can activate or deactivate accounts.');
+      return;
+    }
     if (userId === currentUserId()) {
       alert('You cannot deactivate your own account.');
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
       return;
     }
     try {
@@ -6819,9 +7318,11 @@
         });
       });
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
     } catch (err) {
       alert('Could not update active status: ' + (err.message || 'unknown error'));
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
     }
   }
 
@@ -6850,6 +7351,24 @@
   });
   document.getElementById('setup-software-name')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addSetupFromPanel('software'); }
+  });
+
+  document.getElementById('btn-maintenance')?.addEventListener('click', openMaintenance);
+  document.getElementById('maintenance-close')?.addEventListener('click', closeMaintenance);
+  document.getElementById('maintenance-refresh')?.addEventListener('click', refreshMaintenance);
+  document.getElementById('maintenance-backdrop')?.addEventListener('click', (e) => {
+    if (e.target === document.getElementById('maintenance-backdrop')) closeMaintenance();
+  });
+  document.querySelectorAll('#maintenance-tabs button').forEach((b) => {
+    b.addEventListener('click', () => switchMaintenanceTab(b.getAttribute('data-maint-tab')));
+  });
+  document.getElementById('maint-hardware-add')?.addEventListener('click', addHardwareMaster);
+  document.getElementById('maint-software-add')?.addEventListener('click', addMaintenanceSoftware);
+  document.getElementById('maint-hardware-name')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addHardwareMaster(); }
+  });
+  document.getElementById('maint-software-name')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addMaintenanceSoftware(); }
   });
 
   document.getElementById('btn-users')?.addEventListener('click', openUsersAdmin);
@@ -8736,6 +9255,13 @@
   }
 
   function renderMain() {
+    const stageMod = getActiveModule();
+    if (stageMod === 'inventory' || stageMod === 'setup' || stageMod === 'qa' || stageMod === 'postgolive') {
+      if (typeof renderStageModule === 'function') {
+        renderStageModule(stageMod);
+        return;
+      }
+    }
     const main = document.getElementById('main');
     const project = getProject(state.selectedProjectId);
 
@@ -9052,6 +9578,9 @@
     renderProjects();
     renderMain();
     renderLineup();
+    if (getActiveModule() === 'implementation' && typeof renderTrainingPanel === 'function') {
+      renderTrainingPanel();
+    }
     hydrateAttachmentThumbs();
   }
 
@@ -9840,6 +10369,684 @@
       setAuthMsg('Could not load Supabase library. Check your network or ad-blocker.', 'error');
       setAuthFormsEnabled(false, 'Supabase init failed');
       setSync('error', 'Auth init failed');
+    }
+  }
+
+  // ── Six-stage module data and UI ──
+  const UNIT_TYPES = ['POS Server', 'Cashier POS', 'Ordering POS', 'Printer', 'Switch Hub', 'KDS', 'Dispatch', 'Other'];
+  const GOLIVE_ACTIVITIES = [
+    ['pos_transactions', 'Monitor actual POS transactions and operations'],
+    ['sales_payments', 'Validate sales, payments, discounts, and settlements'],
+    ['receipts', 'Check receipt printing and transaction accuracy'],
+    ['kds_dispatch', 'Monitor KDS and Dispatch operations'],
+    ['hq_sync', 'Verify POS-to-HQ synchronization'],
+    ['back_office', 'Validate Back Office reports'],
+    ['stability', 'Monitor system stability and performance'],
+  ];
+  let stageSchemaReady = {
+    units: false, setup: false, qaItems: false, qaChecks: false,
+    training: false, monitors: false, days: false, issues: false, signoffs: false,
+  };
+  let clientUnits = [];
+  let unitSetupChecks = [];
+  let qaComplianceItems = [];
+  let qaComplianceChecks = [];
+  let trainingEvaluations = [];
+  let goliveMonitors = [];
+  let goliveDays = [];
+  let goliveIssues = [];
+  let goliveSignoffs = [];
+  let selectedGoliveDay = 1;
+  let editingUnitId = null;
+
+  function missingTable(err) {
+    const m = String((err && err.message) || err || '').toLowerCase();
+    return /does not exist|schema cache|could not find|relation/.test(m);
+  }
+
+  async function fetchStageTable(name, orderCol) {
+    try {
+      let q = supabase.from(name).select('*');
+      if (orderCol) q = q.order(orderCol, { ascending: true });
+      const { data, error } = await q;
+      if (error) throw error;
+      return { ok: true, rows: data || [] };
+    } catch (err) {
+      if (!missingTable(err)) console.warn('fetch ' + name + ' failed:', err);
+      return { ok: false, rows: [] };
+    }
+  }
+
+  async function fetchStageData() {
+    if (!supabase) return;
+    const [u, s, qi, qc, tr, mon, days, iss, sig] = await Promise.all([
+      fetchStageTable('client_units', 'created_at'),
+      fetchStageTable('unit_setup_checks', 'checked_at'),
+      fetchStageTable('qa_compliance_items', 'sort_order'),
+      fetchStageTable('qa_compliance_checks', 'checked_at'),
+      fetchStageTable('training_evaluations', 'evaluated_at'),
+      fetchStageTable('golive_monitors', 'created_at'),
+      fetchStageTable('golive_days', 'day_number'),
+      fetchStageTable('golive_issues', 'created_at'),
+      fetchStageTable('golive_signoffs', 'created_at'),
+    ]);
+    stageSchemaReady = {
+      units: u.ok, setup: s.ok, qaItems: qi.ok, qaChecks: qc.ok,
+      training: tr.ok, monitors: mon.ok, days: days.ok, issues: iss.ok, signoffs: sig.ok,
+    };
+    clientUnits = u.rows;
+    unitSetupChecks = s.rows;
+    qaComplianceItems = qi.rows;
+    qaComplianceChecks = qc.rows;
+    trainingEvaluations = tr.rows;
+    goliveMonitors = mon.rows;
+    goliveDays = days.rows;
+    goliveIssues = iss.rows;
+    goliveSignoffs = sig.rows;
+  }
+
+  function unitsForProject(pid) {
+    return clientUnits.filter((u) => u.project_id === pid);
+  }
+  function latestSetup(unitId) {
+    return unitSetupChecks.filter((c) => c.unit_id === unitId)
+      .slice()
+      .sort((a, b) => new Date(b.checked_at) - new Date(a.checked_at))[0] || null;
+  }
+  function latestQaItem(itemId) {
+    return qaComplianceChecks.filter((c) => c.item_id === itemId)
+      .slice()
+      .sort((a, b) => new Date(b.checked_at) - new Date(a.checked_at))[0] || null;
+  }
+  function schemaNotice(keys) {
+    const missing = keys.filter((k) => !stageSchemaReady[k]);
+    if (!missing.length) return '';
+    return '<div class="stage-banner stage-missing"><strong>Database migration needed.</strong> Apply <code>supabase/migrations/20261225141000_six_stage_process.sql</code> on checklist-hub before this stage can save. Existing checklist data is unchanged.</div>';
+  }
+  function projectHeaderHtml(project, subtitle) {
+    return '<div class="project-header"><div class="titles"><h2>' + escapeHtml(project.name) + '</h2>'
+      + '<p class="desc">' + escapeHtml(subtitle) + '</p>'
+      + '<div class="project-facts">'
+      + '<div class="fact"><span class="fact-label">Company</span><span class="fact-value">' + escapeHtml(project.company || 'Not set') + '</span></div>'
+      + '<div class="fact"><span class="fact-label">Client</span><span class="fact-value">' + escapeHtml(project.clientName || 'Not set') + '</span></div>'
+      + '<div class="fact"><span class="fact-label">Branch</span><span class="fact-value">' + escapeHtml(project.branch || 'Not set') + '</span></div>'
+      + '<div class="fact"><span class="fact-label">Software</span><span class="fact-value">' + escapeHtml(project.softwareName || 'Not set') + '</span></div>'
+      + '</div></div></div>';
+  }
+  function emptyProjectHtml(label) {
+    return '<div class="empty"><p>No implementation selected</p><p class="sub">Select an implementation in the sidebar to open ' + escapeHtml(label) + '.</p></div>';
+  }
+
+  function renderStageModule(mod) {
+    const main = document.getElementById('main');
+    const project = getProject(state.selectedProjectId);
+    if (!project) {
+      main.innerHTML = emptyProjectHtml(MODULE_WORKFLOW[mod] || 'this stage');
+      return;
+    }
+    if (mod === 'inventory') renderInventoryStage(main, project);
+    else if (mod === 'setup') renderSetupStage(main, project);
+    else if (mod === 'qa') renderQaStage(main, project);
+    else if (mod === 'postgolive') renderGoliveStage(main, project);
+  }
+
+  function unitFormHtml(unit) {
+    const u = unit || {};
+    const typeOpts = unitTypeChoices(u.unit_type).map((t) => '<option value="' + escapeHtml(t) + '"' + ((u.unit_type || '') === t ? ' selected' : '') + '>' + escapeHtml(t) + '</option>').join('');
+    return '<form id="unit-form" class="stage-form">'
+      + '<div class="form-group"><label for="unit-kind">Kind</label><select id="unit-kind"><option value="hardware"' + ((u.kind || 'hardware') === 'hardware' ? ' selected' : '') + '>Hardware</option><option value="software"' + (u.kind === 'software' ? ' selected' : '') + '>Software</option></select></div>'
+      + '<div class="form-group"><label for="unit-type">Unit type</label><select id="unit-type">' + typeOpts + '</select></div>'
+      + '<div class="form-group"><label for="unit-name">Unit name</label><input id="unit-name" maxlength="120" value="' + escapeHtml(u.unit_name || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-serial">Serial number</label><input id="unit-serial" maxlength="120" value="' + escapeHtml(u.serial_number || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-model">Model</label><input id="unit-model" maxlength="120" value="' + escapeHtml(u.model || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-brand">Brand</label><input id="unit-brand" maxlength="120" value="' + escapeHtml(u.brand || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-asset">Asset tag</label><input id="unit-asset" maxlength="120" value="' + escapeHtml(u.asset_tag || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-hostname">Hostname</label><input id="unit-hostname" maxlength="120" value="' + escapeHtml(u.hostname || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-ip">IP address</label><input id="unit-ip" maxlength="80" value="' + escapeHtml(u.ip_address || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-mac">MAC address</label><input id="unit-mac" maxlength="80" value="' + escapeHtml(u.mac_address || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-sw-name">Software name</label><input id="unit-sw-name" maxlength="120" value="' + escapeHtml(u.software_name || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-sw-ver">Software version</label><input id="unit-sw-ver" maxlength="80" value="' + escapeHtml(u.software_version || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-station">Station</label><input id="unit-station" maxlength="80" value="' + escapeHtml(u.station || '') + '" /></div>'
+      + '<div class="form-group"><label for="unit-location">Location</label><input id="unit-location" maxlength="120" value="' + escapeHtml(u.location || '') + '" /></div>'
+      + '<div class="form-group span-2"><label for="unit-other">Other identifying details</label><textarea id="unit-other" rows="2" maxlength="1000">' + escapeHtml(u.other_details || '') + '</textarea></div>'
+      + '<div class="form-group span-2"><label for="unit-notes">Notes</label><textarea id="unit-notes" rows="2" maxlength="1000">' + escapeHtml(u.notes || '') + '</textarea></div>'
+      + '<div class="stage-actions span-2"><button type="submit" class="btn btn-primary">' + (unit ? 'Save unit' : 'Add unit') + '</button>'
+      + (unit ? '<button type="button" class="btn btn-ghost" id="unit-cancel-edit">Cancel</button>' : '')
+      + '</div></form>';
+  }
+
+  function renderInventoryStage(main, project) {
+    const units = unitsForProject(project.id);
+    const canWrite = isAdminRole();
+    const editing = editingUnitId ? units.find((u) => u.id === editingUnitId) : null;
+    main.innerHTML = projectHeaderHtml(project, 'Stage 1 — Admin lists every hardware and software unit that needs setup. Record serial number, model, and other identifying details.')
+      + schemaNotice(['units'])
+      + '<div class="stage-banner"><strong>' + units.length + '</strong> unit(s) listed for this client.</div>'
+      + '<div class="unit-grid">' + (units.length ? units.map((u) => {
+        return '<article class="unit-card"><h3>' + escapeHtml(u.unit_type || 'Unit') + ' · ' + escapeHtml(u.unit_name || u.kind) + ' <span class="pill">' + escapeHtml(u.kind) + '</span></h3>'
+          + '<div class="unit-meta">'
+          + '<span>Serial <strong>' + escapeHtml(u.serial_number || '—') + '</strong></span>'
+          + '<span>Model <strong>' + escapeHtml(u.model || '—') + '</strong></span>'
+          + '<span>Brand <strong>' + escapeHtml(u.brand || '—') + '</strong></span>'
+          + '<span>Asset <strong>' + escapeHtml(u.asset_tag || '—') + '</strong></span>'
+          + '<span>Software <strong>' + escapeHtml([u.software_name, u.software_version].filter(Boolean).join(' ') || '—') + '</strong></span>'
+          + '<span>Station <strong>' + escapeHtml(u.station || '—') + '</strong></span>'
+          + '<span>IP / host <strong>' + escapeHtml([u.ip_address, u.hostname].filter(Boolean).join(' / ') || '—') + '</strong></span>'
+          + '<span>Other <strong>' + escapeHtml(u.other_details || '—') + '</strong></span>'
+          + '</div>'
+          + (canWrite ? '<div class="stage-actions"><button type="button" class="btn btn-ghost btn-sm" data-edit-unit="' + escapeHtml(u.id) + '">Edit</button><button type="button" class="btn btn-danger btn-sm" data-del-unit="' + escapeHtml(u.id) + '">Delete</button></div>' : '')
+          + '</article>';
+      }).join('') : '<div class="empty"><p>No units listed yet</p><p class="sub">Admin records POS Server, Cashier POS, Ordering POS, Printer, Switch Hub, KDS, Dispatch, and any other units for this client.</p></div>')
+      + '</div>'
+      + (canWrite && stageSchemaReady.units ? '<h3 style="margin-top:1rem">Add or edit a unit</h3>' + unitFormHtml(editing) : (canWrite ? '' : '<p class="meta">Only Admin and Super Admin can add or edit the unit list.</p>'));
+    const form = document.getElementById('unit-form');
+    if (form) form.addEventListener('submit', saveUnitForm);
+    document.getElementById('unit-cancel-edit')?.addEventListener('click', () => { editingUnitId = null; render(); });
+    main.querySelectorAll('[data-edit-unit]').forEach((btn) => btn.addEventListener('click', () => { editingUnitId = btn.getAttribute('data-edit-unit'); render(); }));
+    main.querySelectorAll('[data-del-unit]').forEach((btn) => btn.addEventListener('click', () => deleteUnit(btn.getAttribute('data-del-unit'))));
+  }
+
+  function readUnitForm() {
+    return {
+      kind: document.getElementById('unit-kind').value,
+      unit_type: document.getElementById('unit-type').value,
+      unit_name: (document.getElementById('unit-name').value || '').trim(),
+      serial_number: (document.getElementById('unit-serial').value || '').trim(),
+      model: (document.getElementById('unit-model').value || '').trim(),
+      brand: (document.getElementById('unit-brand').value || '').trim(),
+      asset_tag: (document.getElementById('unit-asset').value || '').trim(),
+      hostname: (document.getElementById('unit-hostname').value || '').trim(),
+      ip_address: (document.getElementById('unit-ip').value || '').trim(),
+      mac_address: (document.getElementById('unit-mac').value || '').trim(),
+      software_name: (document.getElementById('unit-sw-name').value || '').trim(),
+      software_version: (document.getElementById('unit-sw-ver').value || '').trim(),
+      station: (document.getElementById('unit-station').value || '').trim(),
+      location: (document.getElementById('unit-location').value || '').trim(),
+      other_details: (document.getElementById('unit-other').value || '').trim(),
+      notes: (document.getElementById('unit-notes').value || '').trim(),
+    };
+  }
+
+  async function saveUnitForm(ev) {
+    ev.preventDefault();
+    if (!isAdminRole() || !state.selectedProjectId) return;
+    const payload = readUnitForm();
+    if (!payload.unit_type) { setSync('error', 'Choose a unit type.'); return; }
+    try {
+      await runSync('Saving unit…', async () => {
+        if (editingUnitId) {
+          const { error } = await supabase.from('client_units').update(Object.assign({ updated_at: new Date().toISOString() }, payload)).eq('id', editingUnitId);
+          if (error) throw error;
+        } else {
+          const { error } = await supabase.from('client_units').insert(Object.assign({
+            project_id: state.selectedProjectId,
+            listed_by: currentUserId(),
+          }, payload));
+          if (error) throw error;
+        }
+        await writeAudit({ action: editingUnitId ? 'unit.update' : 'unit.create', entityType: 'client_unit', entityLabel: payload.unit_type + ' ' + payload.unit_name, details: payload });
+        editingUnitId = null;
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not save unit: ' + (err.message || 'error'));
+    }
+  }
+
+  async function deleteUnit(id) {
+    if (!isAdminRole() || !id) return;
+    const ok = await confirmAction({ title: 'Delete unit?', message: 'Remove this hardware/software unit from the client list?', confirmLabel: 'Delete', danger: true });
+    if (!ok) return;
+    try {
+      await runSync('Deleting unit…', async () => {
+        const { error } = await supabase.from('client_units').delete().eq('id', id);
+        if (error) throw error;
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not delete unit: ' + (err.message || 'error'));
+    }
+  }
+
+  function renderSetupStage(main, project) {
+    const units = unitsForProject(project.id);
+    const canWrite = canSetupUnits();
+    main.innerHTML = projectHeaderHtml(project, 'Stage 2 — Setup Team installs software on each unit, tests that hardware and software work, and double-checks serial number and other details.')
+      + schemaNotice(['units', 'setup'])
+      + (canWrite ? '' : '<p class="meta">Setup Team, Admin, and Super Admin record test results. You can still review the list.</p>')
+      + '<div class="unit-grid">' + (units.length ? units.map((u) => {
+        const latest = latestSetup(u.id);
+        const status = latest
+          ? ((latest.hardware_works === 'pass' && latest.software_works === 'pass' && latest.serial_confirmed && latest.model_confirmed) ? 'pass' : 'pending')
+          : 'pending';
+        return '<article class="unit-card"><h3>' + escapeHtml(u.unit_type) + ' · ' + escapeHtml(u.unit_name || u.kind) + ' <span class="pill ' + status + '">' + (status === 'pass' ? 'Checked' : 'Pending') + '</span></h3>'
+          + '<div class="unit-meta"><span>Listed serial <strong>' + escapeHtml(u.serial_number || '—') + '</strong></span><span>Listed model <strong>' + escapeHtml(u.model || '—') + '</strong></span><span>Software <strong>' + escapeHtml(u.software_name || '—') + '</strong></span></div>'
+          + (latest ? '<p class="meta">Last check: HW ' + escapeHtml(latest.hardware_works) + ', SW ' + escapeHtml(latest.software_works) + ', serial ' + (latest.serial_confirmed ? 'confirmed' : 'not confirmed') + ' · ' + escapeHtml(latest.checked_by_name || '') + '</p>' : '<p class="meta">Not checked yet.</p>')
+          + (canWrite && stageSchemaReady.setup ? setupFormHtml(u, latest) : '')
+          + '</article>';
+      }).join('') : '<div class="empty"><p>No units to set up</p><p class="sub">Ask Admin to list hardware and software in Stage 1 first.</p></div>')
+      + '</div>';
+    main.querySelectorAll('[data-setup-form]').forEach((form) => form.addEventListener('submit', saveSetupForm));
+  }
+
+  function setupFormHtml(unit, latest) {
+    const l = latest || {};
+    return '<form class="stage-form" data-setup-form="' + escapeHtml(unit.id) + '">'
+      + '<div class="form-group"><label>Software installed</label><select name="software_installed"><option value="yes"' + (l.software_installed ? ' selected' : '') + '>Yes</option><option value="no"' + (!l.software_installed ? ' selected' : '') + '>No</option></select></div>'
+      + '<div class="form-group"><label>Installed version</label><input name="software_version_installed" maxlength="80" value="' + escapeHtml(l.software_version_installed || unit.software_version || '') + '" /></div>'
+      + '<div class="form-group"><label>Hardware works</label><select name="hardware_works"><option value="pending">Pending</option><option value="pass"' + (l.hardware_works === 'pass' ? ' selected' : '') + '>Pass</option><option value="fail"' + (l.hardware_works === 'fail' ? ' selected' : '') + '>Fail</option></select></div>'
+      + '<div class="form-group"><label>Software works</label><select name="software_works"><option value="pending">Pending</option><option value="pass"' + (l.software_works === 'pass' ? ' selected' : '') + '>Pass</option><option value="fail"' + (l.software_works === 'fail' ? ' selected' : '') + '>Fail</option></select></div>'
+      + '<div class="form-group"><label>Confirmed serial</label><input name="confirmed_serial" maxlength="120" value="' + escapeHtml(l.confirmed_serial || unit.serial_number || '') + '" /></div>'
+      + '<div class="form-group"><label>Confirmed model</label><input name="confirmed_model" maxlength="120" value="' + escapeHtml(l.confirmed_model || unit.model || '') + '" /></div>'
+      + '<div class="form-group span-2"><label>Confirmed other details</label><input name="confirmed_other_details" maxlength="500" value="' + escapeHtml(l.confirmed_other_details || unit.other_details || '') + '" /></div>'
+      + '<div class="form-group"><label class="check-line"><input type="checkbox" name="serial_confirmed"' + (l.serial_confirmed ? ' checked' : '') + ' /> Serial number matches</label></div>'
+      + '<div class="form-group"><label class="check-line"><input type="checkbox" name="model_confirmed"' + (l.model_confirmed ? ' checked' : '') + ' /> Model matches</label></div>'
+      + '<div class="form-group"><label class="check-line"><input type="checkbox" name="other_details_confirmed"' + (l.other_details_confirmed ? ' checked' : '') + ' /> Other details match</label></div>'
+      + '<div class="form-group span-2"><label>Notes</label><textarea name="notes" rows="2" maxlength="1000">' + escapeHtml(l.notes || '') + '</textarea></div>'
+      + '<div class="stage-actions span-2"><button type="submit" class="btn btn-primary">Save setup check</button></div>'
+      + '</form>';
+  }
+
+  async function saveSetupForm(ev) {
+    ev.preventDefault();
+    if (!canSetupUnits()) return;
+    const form = ev.target;
+    const unitId = form.getAttribute('data-setup-form');
+    const unit = clientUnits.find((u) => u.id === unitId);
+    if (!unit) return;
+    const fd = new FormData(form);
+    const row = {
+      unit_id: unit.id,
+      project_id: unit.project_id,
+      software_installed: fd.get('software_installed') === 'yes',
+      software_version_installed: String(fd.get('software_version_installed') || '').trim(),
+      hardware_works: String(fd.get('hardware_works') || 'pending'),
+      software_works: String(fd.get('software_works') || 'pending'),
+      serial_confirmed: form.querySelector('[name="serial_confirmed"]').checked,
+      model_confirmed: form.querySelector('[name="model_confirmed"]').checked,
+      other_details_confirmed: form.querySelector('[name="other_details_confirmed"]').checked,
+      confirmed_serial: String(fd.get('confirmed_serial') || '').trim(),
+      confirmed_model: String(fd.get('confirmed_model') || '').trim(),
+      confirmed_other_details: String(fd.get('confirmed_other_details') || '').trim(),
+      notes: String(fd.get('notes') || '').trim(),
+      checked_by: currentUserId(),
+      checked_by_name: (myFullName || '').trim() || (session?.user?.email || ''),
+      checked_at: new Date().toISOString(),
+    };
+    try {
+      await runSync('Saving setup check…', async () => {
+        const { error } = await supabase.from('unit_setup_checks').insert(row);
+        if (error) throw error;
+        await writeAudit({ action: 'unit.setup_check', entityType: 'client_unit', entityId: unit.id, entityLabel: unit.unit_type, details: row });
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not save setup check: ' + (err.message || 'error'));
+    }
+  }
+
+  function renderQaStage(main, project) {
+    const items = qaComplianceItems.filter((i) => i.project_id === project.id);
+    const canWrite = canQaCompliance();
+    main.innerHTML = projectHeaderHtml(project, 'Stage 3 — QA Checker records compliance with standards and procedures. Evaluation labels stay Evaluator, Closed/Pending, and What was done.')
+      + schemaNotice(['qaItems', 'qaChecks'])
+      + (canWrite ? '' : '<p class="meta">QA Checker, Admin, and Super Admin can save evaluations.</p>')
+      + '<div class="qa-item-list">' + (items.length ? items.map((item) => {
+        const latest = latestQaItem(item.id);
+        const badge = latest ? (latest.result === 'pass' ? '<span class="qa-badge pass">Closed</span>' : '<span class="qa-badge fail">Pending</span>') : '<span class="qa-badge none">Not evaluated</span>';
+        return '<article class="qa-item-card"><h3>' + escapeHtml(item.title) + ' ' + badge + '</h3>'
+          + '<p class="meta">' + escapeHtml(item.notes || '') + '</p>'
+          + (latest ? '<p class="meta">Evaluator: ' + escapeHtml(latest.tester_name || latest.tester_email || '') + ' · What was done: ' + escapeHtml(latest.notes || '—') + '</p>' : '')
+          + (canWrite && stageSchemaReady.qaChecks ? qaEvalFormHtml(item.id) : '')
+          + '</article>';
+      }).join('') : '<div class="empty"><p>No QA standards yet</p><p class="sub">Apply the migration to seed the default standards, or add items after QA access is enabled.</p></div>')
+      + '</div>';
+    main.querySelectorAll('[data-qa-eval]').forEach((form) => form.addEventListener('submit', saveQaComplianceForm));
+  }
+
+  function qaEvalFormHtml(itemId) {
+    return '<form class="stage-form" data-qa-eval="' + escapeHtml(itemId) + '">'
+      + '<div class="form-group"><label>Evaluator</label><input value="' + escapeHtml((myFullName || '').trim()) + '" readonly /></div>'
+      + '<div class="form-group"><label>Date evaluated</label><input name="checked_at" type="datetime-local" value="' + toDatetimeLocalValue(new Date()) + '" required /></div>'
+      + '<div class="form-group span-2"><span style="display:block;font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem">Status</span>'
+      + '<div class="qa-result-row"><label><input type="radio" name="qa-result-' + escapeHtml(itemId) + '" value="pass" required /> Closed</label> '
+      + '<label><input type="radio" name="qa-result-' + escapeHtml(itemId) + '" value="fail" /> Pending</label></div></div>'
+      + '<div class="form-group span-2"><label>What was done</label><textarea name="notes" rows="2" maxlength="4000" placeholder="Describe what was done…"></textarea></div>'
+      + '<div class="stage-actions span-2"><button type="submit" class="btn btn-primary">Save evaluation</button></div>'
+      + '</form>';
+  }
+
+  async function saveQaComplianceForm(ev) {
+    ev.preventDefault();
+    if (!canQaCompliance()) return;
+    const form = ev.target;
+    const itemId = form.getAttribute('data-qa-eval');
+    const item = qaComplianceItems.find((i) => i.id === itemId);
+    if (!item) return;
+    const testerName = (myFullName || '').trim();
+    if (!testerName) { setSync('error', 'Set your Full name in Profile before saving an evaluation (Evaluator).'); return; }
+    const resultEl = form.querySelector('input[name="qa-result-' + itemId + '"]:checked');
+    if (!resultEl) { setSync('error', 'Choose Closed or Pending'); return; }
+    const result = resultEl.value === 'pass' ? 'pass' : 'fail';
+    const notes = (form.querySelector('[name="notes"]').value || '').trim();
+    const checkedAt = datetimeLocalToIso(form.querySelector('[name="checked_at"]').value);
+    const attemptNo = qaComplianceChecks.filter((c) => c.item_id === itemId).length + 1;
+    try {
+      await runSync('Saving evaluation…', async () => {
+        const { error } = await supabase.from('qa_compliance_checks').insert({
+          item_id: itemId,
+          project_id: item.project_id,
+          tester_id: currentUserId(),
+          tester_email: session?.user?.email || null,
+          tester_name: testerName,
+          checked_at: checkedAt,
+          result,
+          notes: notes || null,
+          attempt_no: attemptNo,
+        });
+        if (error) throw error;
+        await writeAudit({ action: 'qa.compliance', entityType: 'qa_item', entityId: itemId, entityLabel: item.title, details: { result, notes } });
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'QA log failed: ' + (err.message || 'error'));
+    }
+  }
+
+  function renderTrainingPanel() {
+    const main = document.getElementById('main');
+    const project = getProject(state.selectedProjectId);
+    if (!main || !project) return;
+    const rows = trainingEvaluations.filter((r) => r.project_id === project.id);
+    const canWrite = canExecuteChecklist(project.id) || canMonitorGolive();
+    const wrap = document.createElement('section');
+    wrap.id = 'training-panel';
+    wrap.innerHTML = '<div class="stage-banner"><strong>Training evaluation</strong> — one record per trainee. Status Closed/Pending is stored as pass/fail.</div>'
+      + schemaNotice(['training'])
+      + (canWrite && stageSchemaReady.training ? trainingFormHtml() : '')
+      + '<div class="trainee-list">' + (rows.length ? rows.map((r) => {
+        const badge = r.result === 'pass' ? '<span class="qa-badge pass">Closed</span>' : '<span class="qa-badge fail">Pending</span>';
+        return '<article class="trainee-card"><h3>' + escapeHtml(r.trainee_name) + ' ' + badge + '</h3>'
+          + '<p class="meta">' + escapeHtml(r.trainee_role || 'Trainee') + ' · Evaluator: ' + escapeHtml(r.evaluator_name || r.trainer_name || '') + '</p>'
+          + '<p class="meta">Topics: ' + escapeHtml(r.topics || '—') + '</p>'
+          + '<p class="meta">What was done: ' + escapeHtml(r.notes || '—') + '</p></article>';
+      }).join('') : '<p class="meta">No trainee evaluations yet.</p>') + '</div>';
+    main.appendChild(wrap);
+    document.getElementById('training-form')?.addEventListener('submit', saveTrainingForm);
+  }
+
+  function trainingFormHtml() {
+    return '<form id="training-form" class="stage-form">'
+      + '<div class="form-group"><label for="tr-name">Trainee</label><input id="tr-name" required maxlength="120" /></div>'
+      + '<div class="form-group"><label for="tr-role">Trainee role</label><input id="tr-role" maxlength="80" placeholder="Cashier, supervisor…" /></div>'
+      + '<div class="form-group"><label for="tr-trainer">Evaluator</label><input id="tr-trainer" readonly value="' + escapeHtml((myFullName || '').trim()) + '" /></div>'
+      + '<div class="form-group"><label for="tr-date">Date evaluated</label><input id="tr-date" type="datetime-local" value="' + toDatetimeLocalValue(new Date()) + '" /></div>'
+      + '<div class="form-group span-2"><label for="tr-topics">Topics covered</label><input id="tr-topics" maxlength="300" placeholder="Order taking, payments, X/Z reports…" /></div>'
+      + '<div class="form-group span-2"><span style="display:block;font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem">Status</span>'
+      + '<div class="qa-result-row"><label><input type="radio" name="tr-result" value="pass" required /> Closed</label> <label><input type="radio" name="tr-result" value="fail" /> Pending</label></div></div>'
+      + '<div class="form-group span-2"><label for="tr-notes">What was done</label><textarea id="tr-notes" rows="2" maxlength="4000"></textarea></div>'
+      + '<div class="stage-actions span-2"><button type="submit" class="btn btn-primary">Save training evaluation</button></div>'
+      + '</form>';
+  }
+
+  async function saveTrainingForm(ev) {
+    ev.preventDefault();
+    const projectId = state.selectedProjectId;
+    if (!projectId) return;
+    const evaluator = (myFullName || '').trim();
+    if (!evaluator) { setSync('error', 'Set your Full name in Profile before saving an evaluation (Evaluator).'); return; }
+    const resultEl = document.querySelector('input[name="tr-result"]:checked');
+    if (!resultEl) { setSync('error', 'Choose Closed or Pending'); return; }
+    const row = {
+      project_id: projectId,
+      trainee_name: (document.getElementById('tr-name').value || '').trim(),
+      trainee_role: (document.getElementById('tr-role').value || '').trim(),
+      trainer_name: evaluator,
+      evaluator_id: currentUserId(),
+      evaluator_name: evaluator,
+      evaluated_at: datetimeLocalToIso(document.getElementById('tr-date').value),
+      topics: (document.getElementById('tr-topics').value || '').trim(),
+      result: resultEl.value === 'pass' ? 'pass' : 'fail',
+      notes: (document.getElementById('tr-notes').value || '').trim(),
+    };
+    if (!row.trainee_name) { setSync('error', 'Enter the trainee name.'); return; }
+    try {
+      await runSync('Saving training evaluation…', async () => {
+        const { error } = await supabase.from('training_evaluations').insert(row);
+        if (error) throw error;
+        await writeAudit({ action: 'training.evaluate', entityType: 'training', entityLabel: row.trainee_name, details: row });
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not save training evaluation: ' + (err.message || 'error'));
+    }
+  }
+
+  function addDaysIso(start, n) {
+    const d = new Date(start + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function renderGoliveStage(main, project) {
+    const monitor = goliveMonitors.find((m) => m.project_id === project.id) || null;
+    const days = goliveDays.filter((d) => d.project_id === project.id).sort((a, b) => a.day_number - b.day_number);
+    const issues = goliveIssues.filter((i) => i.project_id === project.id);
+    const signoff = goliveSignoffs.find((s) => s.project_id === project.id) || null;
+    const canWrite = canMonitorGolive();
+    const canIssue = canMonitorGolive() || canHdSupport();
+    if (!selectedGoliveDay || selectedGoliveDay < 1 || selectedGoliveDay > 7) selectedGoliveDay = 1;
+    const day = days.find((d) => d.day_number === selectedGoliveDay) || null;
+    main.innerHTML = projectHeaderHtml(project, 'Stage 6 — Post-implementation monitoring and validation of live POS operations for 7 calendar days.')
+      + schemaNotice(['monitors', 'days', 'issues', 'signoffs'])
+      + '<div class="stage-banner">Task: conduct post-implementation monitoring and validation of the client\'s live POS operations to ensure installed systems, configurations, processes, and integrations function under actual store operations. Recommended duration: 7 calendar days.</div>'
+      + (!monitor && canWrite && stageSchemaReady.monitors
+        ? '<form id="golive-start-form" class="stage-form"><div class="form-group"><label for="golive-start">Monitoring start date</label><input id="golive-start" type="date" required value="' + todayISO() + '" /></div><div class="stage-actions"><button class="btn btn-primary" type="submit">Start 7-day monitoring</button></div></form>'
+        : '')
+      + (monitor ? '<p class="meta">Window: ' + escapeHtml(monitor.start_date) + ' to ' + escapeHtml(addDaysIso(monitor.start_date, 6)) + ' · Status: ' + escapeHtml(monitor.status) + '</p>' : '<p class="meta">Monitoring has not started.</p>')
+      + (monitor ? '<div class="day-tabs">' + [1, 2, 3, 4, 5, 6, 7].map((n) => '<button type="button" class="btn btn-ghost btn-sm' + (selectedGoliveDay === n ? ' active' : '') + '" data-golive-day="' + n + '">Day ' + n + '</button>').join('') + '</div>' : '')
+      + (monitor ? goliveDayHtml(day, selectedGoliveDay, monitor, canWrite) : '')
+      + '<h3 style="margin-top:1rem">Issues and HD Support</h3>'
+      + (canIssue && stageSchemaReady.issues ? issueFormHtml() : '')
+      + '<div class="issue-list">' + (issues.length ? issues.map((iss) => '<article class="issue-card"><h3>' + escapeHtml(iss.title) + ' <span class="pill ' + escapeHtml(iss.status) + '">' + escapeHtml(iss.status.replace('_', ' ')) + '</span></h3><p class="meta">' + escapeHtml(iss.description || '') + '</p><p class="meta">HD ticket: ' + escapeHtml(iss.hd_ticket || '—') + ' · Resolution: ' + escapeHtml(iss.resolution || '—') + '</p>'
+        + (canIssue ? '<div class="stage-actions"><button type="button" class="btn btn-ghost btn-sm" data-issue-progress="' + escapeHtml(iss.id) + '">Mark in progress</button><button type="button" class="btn btn-ghost btn-sm" data-issue-resolve="' + escapeHtml(iss.id) + '">Mark resolved</button></div>' : '')
+        + '</article>').join('') : '<p class="meta">No issues documented.</p>') + '</div>'
+      + '<h3 style="margin-top:1rem">Store confirmation and implementation sign-off</h3>'
+      + (signoff
+        ? '<article class="unit-card"><h3>Signed off</h3><p class="meta">Store: ' + escapeHtml(signoff.store_confirmer_name) + ' (' + escapeHtml(signoff.store_confirmer_role || '—') + ')</p><p class="meta">Implementer: ' + escapeHtml(signoff.implementer_name || '—') + '</p><p class="meta">' + escapeHtml(signoff.notes || '') + '</p></article>'
+        : (canWrite && stageSchemaReady.signoffs ? signoffFormHtml() : '<p class="meta">Waiting for store confirmation and implementation sign-off.</p>'));
+    document.getElementById('golive-start-form')?.addEventListener('submit', startGoliveMonitor);
+    main.querySelectorAll('[data-golive-day]').forEach((btn) => btn.addEventListener('click', () => { selectedGoliveDay = Number(btn.getAttribute('data-golive-day')); render(); }));
+    document.getElementById('golive-day-form')?.addEventListener('submit', saveGoliveDay);
+    document.getElementById('golive-issue-form')?.addEventListener('submit', saveGoliveIssue);
+    document.getElementById('golive-signoff-form')?.addEventListener('submit', saveGoliveSignoff);
+    main.querySelectorAll('[data-issue-progress]').forEach((btn) => btn.addEventListener('click', () => updateIssueStatus(btn.getAttribute('data-issue-progress'), 'in_progress')));
+    main.querySelectorAll('[data-issue-resolve]').forEach((btn) => btn.addEventListener('click', () => updateIssueStatus(btn.getAttribute('data-issue-resolve'), 'resolved')));
+  }
+
+  function goliveDayHtml(day, dayNumber, monitor, canWrite) {
+    const d = day || {};
+    const date = d.monitor_date || addDaysIso(monitor.start_date, dayNumber - 1);
+    const fields = GOLIVE_ACTIVITIES.map(([key, label]) => {
+      const val = d[key] || 'pending';
+      return '<div class="activity-row"><span>' + escapeHtml(label) + '</span>'
+        + (canWrite
+          ? '<select name="' + key + '"><option value="pending"' + (val === 'pending' ? ' selected' : '') + '>Pending</option><option value="ok"' + (val === 'ok' ? ' selected' : '') + '>OK</option><option value="issue"' + (val === 'issue' ? ' selected' : '') + '>Issue</option></select>'
+          : '<span class="pill ' + (val === 'ok' ? 'ok' : 'pending') + '">' + escapeHtml(val) + '</span>')
+        + '</div>';
+    }).join('');
+    return '<article class="day-card"><h3>Day ' + dayNumber + ' · ' + escapeHtml(date) + '</h3>'
+      + (canWrite && stageSchemaReady.days
+        ? '<form id="golive-day-form">' + fields
+          + '<div class="form-group" style="margin-top:0.6rem"><label>Day notes</label><textarea name="notes" rows="2">' + escapeHtml(d.notes || '') + '</textarea></div>'
+          + '<div class="stage-actions"><button class="btn btn-primary" type="submit">Save day ' + dayNumber + '</button></div></form>'
+        : fields + '<p class="meta">' + escapeHtml(d.notes || '') + '</p>')
+      + '</article>';
+  }
+
+  function issueFormHtml() {
+    return '<form id="golive-issue-form" class="stage-form">'
+      + '<div class="form-group"><label>Issue title</label><input name="title" required maxlength="160" /></div>'
+      + '<div class="form-group"><label>HD Support ticket</label><input name="hd_ticket" maxlength="80" /></div>'
+      + '<div class="form-group span-2"><label>Description</label><textarea name="description" rows="2" maxlength="2000"></textarea></div>'
+      + '<div class="stage-actions span-2"><button class="btn btn-primary" type="submit">Document issue</button></div></form>';
+  }
+
+  function signoffFormHtml() {
+    return '<form id="golive-signoff-form" class="stage-form">'
+      + '<div class="form-group"><label>Store confirmer name</label><input name="store_confirmer_name" required maxlength="120" /></div>'
+      + '<div class="form-group"><label>Store confirmer role</label><input name="store_confirmer_role" maxlength="80" placeholder="Manager, owner…" /></div>'
+      + '<div class="form-group"><label>Implementer</label><input name="implementer_name" maxlength="120" value="' + escapeHtml((myFullName || '').trim()) + '" /></div>'
+      + '<div class="form-group span-2"><label>Sign-off notes</label><textarea name="notes" rows="2" maxlength="2000"></textarea></div>'
+      + '<div class="stage-actions span-2"><button class="btn btn-primary" type="submit">Save store sign-off</button></div></form>';
+  }
+
+  async function startGoliveMonitor(ev) {
+    ev.preventDefault();
+    if (!canMonitorGolive() || !state.selectedProjectId) return;
+    const start = document.getElementById('golive-start').value;
+    if (!start) return;
+    try {
+      await runSync('Starting monitoring…', async () => {
+        const { data, error } = await supabase.from('golive_monitors').insert({
+          project_id: state.selectedProjectId,
+          start_date: start,
+          created_by: currentUserId(),
+        }).select().single();
+        if (error) throw error;
+        const dayRows = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+          monitor_id: data.id,
+          project_id: state.selectedProjectId,
+          day_number: n,
+          monitor_date: addDaysIso(start, n - 1),
+        }));
+        const dayRes = await supabase.from('golive_days').insert(dayRows);
+        if (dayRes.error) throw dayRes.error;
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not start monitoring: ' + (err.message || 'error'));
+    }
+  }
+
+  async function saveGoliveDay(ev) {
+    ev.preventDefault();
+    if (!canMonitorGolive()) return;
+    const monitor = goliveMonitors.find((m) => m.project_id === state.selectedProjectId);
+    if (!monitor) return;
+    const form = ev.target;
+    const existing = goliveDays.find((d) => d.project_id === state.selectedProjectId && d.day_number === selectedGoliveDay);
+    const patch = { notes: (form.querySelector('[name="notes"]').value || '').trim(), recorded_by: currentUserId(), recorded_by_name: (myFullName || '').trim(), updated_at: new Date().toISOString() };
+    GOLIVE_ACTIVITIES.forEach(([key]) => { patch[key] = form.querySelector('[name="' + key + '"]').value; });
+    try {
+      await runSync('Saving day…', async () => {
+        if (existing) {
+          const { error } = await supabase.from('golive_days').update(patch).eq('id', existing.id);
+          if (error) throw error;
+        } else {
+          const { error } = await supabase.from('golive_days').insert(Object.assign({
+            monitor_id: monitor.id,
+            project_id: state.selectedProjectId,
+            day_number: selectedGoliveDay,
+            monitor_date: addDaysIso(monitor.start_date, selectedGoliveDay - 1),
+          }, patch));
+          if (error) throw error;
+        }
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not save day: ' + (err.message || 'error'));
+    }
+  }
+
+  async function saveGoliveIssue(ev) {
+    ev.preventDefault();
+    if (!(canMonitorGolive() || canHdSupport()) || !state.selectedProjectId) return;
+    const form = ev.target;
+    const monitor = goliveMonitors.find((m) => m.project_id === state.selectedProjectId);
+    const day = goliveDays.find((d) => d.project_id === state.selectedProjectId && d.day_number === selectedGoliveDay);
+    const row = {
+      project_id: state.selectedProjectId,
+      monitor_id: monitor ? monitor.id : null,
+      day_id: day ? day.id : null,
+      title: (form.querySelector('[name="title"]').value || '').trim(),
+      description: (form.querySelector('[name="description"]').value || '').trim(),
+      hd_ticket: (form.querySelector('[name="hd_ticket"]').value || '').trim(),
+      reported_by: currentUserId(),
+      reported_by_name: (myFullName || '').trim(),
+    };
+    if (!row.title) return;
+    try {
+      await runSync('Saving issue…', async () => {
+        const { error } = await supabase.from('golive_issues').insert(row);
+        if (error) throw error;
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not save issue: ' + (err.message || 'error'));
+    }
+  }
+
+  async function updateIssueStatus(id, status) {
+    if (!(canMonitorGolive() || canHdSupport()) || !id) return;
+    let resolution = '';
+    if (status === 'resolved') {
+      resolution = window.prompt('Resolution notes', '') || '';
+    }
+    try {
+      await runSync('Updating issue…', async () => {
+        const { error } = await supabase.from('golive_issues').update({
+          status,
+          resolution,
+          updated_by: currentUserId(),
+          updated_at: new Date().toISOString(),
+        }).eq('id', id);
+        if (error) throw error;
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not update issue: ' + (err.message || 'error'));
+    }
+  }
+
+  async function saveGoliveSignoff(ev) {
+    ev.preventDefault();
+    if (!canMonitorGolive() || !state.selectedProjectId) return;
+    const form = ev.target;
+    const monitor = goliveMonitors.find((m) => m.project_id === state.selectedProjectId);
+    const row = {
+      project_id: state.selectedProjectId,
+      monitor_id: monitor ? monitor.id : null,
+      store_confirmer_name: (form.querySelector('[name="store_confirmer_name"]').value || '').trim(),
+      store_confirmer_role: (form.querySelector('[name="store_confirmer_role"]').value || '').trim(),
+      implementer_name: (form.querySelector('[name="implementer_name"]').value || '').trim(),
+      notes: (form.querySelector('[name="notes"]').value || '').trim(),
+      recorded_by: currentUserId(),
+      signed_at: new Date().toISOString(),
+    };
+    if (!row.store_confirmer_name) return;
+    try {
+      await runSync('Saving sign-off…', async () => {
+        const { error } = await supabase.from('golive_signoffs').insert(row);
+        if (error) throw error;
+        if (monitor) await supabase.from('golive_monitors').update({ status: 'signed_off', updated_at: new Date().toISOString() }).eq('id', monitor.id);
+        await fetchStageData();
+      });
+      render();
+    } catch (err) {
+      setSync('error', 'Could not save sign-off: ' + (err.message || 'error'));
     }
   }
 
