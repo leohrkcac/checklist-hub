@@ -1,9 +1,21 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Checklist Hub</title>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('checklist-hub:theme');
+        var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #0f1117;
@@ -33,6 +45,43 @@
       --lineup-w: 320px;
       --font: "Segoe UI", system-ui, -apple-system, sans-serif;
       --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, monospace;
+      --pill-ok-text: #b7f0d6;
+      --pill-avail-text: #c9dbff;
+      --pill-lock-text: #f3c9cc;
+      --pill-wait-text: #f0d7a4;
+      --blocked-text: #f6d0d3;
+      --empty-bg: rgba(23, 26, 34, 0.4);
+      --backdrop: rgba(0, 0, 0, 0.6);
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elevated: #ffffff;
+      --bg-hover: #e7edf6;
+      --bg-input: #f7f9fc;
+      --border: #cfd6e3;
+      --border-focus: #3b6fd8;
+      --text: #1b2230;
+      --text-muted: #4b5568;
+      --text-dim: #5c677a;
+      --accent: #2f62c9;
+      --accent-soft: rgba(47, 98, 201, 0.12);
+      --success: #1f8a57;
+      --success-soft: rgba(31, 138, 87, 0.12);
+      --warning: #9a6700;
+      --warning-soft: rgba(154, 103, 0, 0.12);
+      --danger: #c2414b;
+      --danger-soft: rgba(194, 65, 75, 0.12);
+      --high: #c2414b;
+      --medium: #9a6700;
+      --low: #2f62c9;
+      --shadow: 0 4px 24px rgba(27, 34, 48, 0.12);
+      --pill-ok-text: #146c43;
+      --pill-avail-text: #1e4ea8;
+      --pill-lock-text: #9f2d38;
+      --pill-wait-text: #8a5a00;
+      --blocked-text: #9f2d38;
+      --empty-bg: rgba(255, 255, 255, 0.8);
+      --backdrop: rgba(27, 34, 48, 0.45);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -978,7 +1027,7 @@
       color: var(--text-muted);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
-      background: rgba(23, 26, 34, 0.4);
+      background: var(--empty-bg);
     }
     .empty p { font-size: 0.9rem; margin-bottom: 0.35rem; }
     .empty .sub { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1rem; }
@@ -994,7 +1043,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: var(--backdrop);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1134,6 +1183,131 @@
     .modal.modal-wide {
       max-width: 560px;
     }
+    .modal.modal-assign {
+      max-width: 760px;
+    }
+    .theme-toggle {
+      min-width: 6.4rem;
+    }
+    .auth-theme-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.4rem 0 0.8rem;
+    }
+    .assign-step {
+      margin: 1rem 0 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 650;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .assign-step .step-num {
+      display: inline-flex;
+      width: 1.2rem;
+      height: 1.2rem;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.7rem;
+      margin-right: 0.35rem;
+    }
+    .assign-hint { color: var(--text-dim); font-size: 0.75rem; margin: 0 0 0.45rem; }
+    .assign-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .assign-row {
+      display: grid;
+      grid-template-columns: 22px 1.3fr 0.8fr 0.9fr 1.3fr;
+      gap: 0.45rem;
+      align-items: center;
+      padding: 0.5rem 0.6rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .assign-row.headrow {
+      border-top: 0;
+      color: var(--text-dim);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--bg-elevated);
+    }
+    .assign-row.locked { background: var(--danger-soft); color: var(--text-muted); }
+    .assign-pick {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      padding: 0.65rem;
+    }
+    .assign-pickline {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.45rem;
+    }
+    .assign-blocked {
+      margin-top: 0.45rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(240, 113, 120, 0.4);
+      color: var(--blocked-text);
+      font-size: 0.75rem;
+    }
+    .assign-note {
+      margin: 0.75rem 0 0.2rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-left: 3px solid var(--accent);
+      padding-left: 0.5rem;
+    }
+    .assign-state {
+      margin: 0.45rem 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .pill.avail { background: var(--accent-soft); color: var(--pill-avail-text); }
+    .pill.lock { background: var(--danger-soft); color: var(--pill-lock-text); }
+    .pill.wait { background: var(--warning-soft); color: var(--pill-wait-text); }
+    .pill.ok { color: var(--pill-ok-text); }
+    .impl-record { margin-top: 0.75rem; }
+    .impl-stages { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.65rem; }
+    .impl-stages span {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .impl-stages span.on {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .impl-sum { display: grid; gap: 0.45rem; }
+    .impl-sum .item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+    }
+    .impl-sum .meta { color: var(--text-muted); font-size: 0.75rem; }
+    html[data-theme="light"] .btn-primary { color: #fff; }
+    html[data-theme="light"] .auth-card .auth-brand .logo { color: #fff; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: #b7c0d0; }
+    html[data-theme="light"] .task-card:hover { border-color: #b7c0d0; }
     #maintenance-modal.modal-wide {
       max-width: 46rem;
       width: min(46rem, 96vw);
@@ -2363,6 +2537,9 @@
           <p>Sign in to manage your implementation checklists</p>
         </div>
       </div>
+      <div class="auth-theme-row">
+        <button type="button" class="btn btn-ghost btn-sm theme-toggle" id="btn-theme-auth" aria-pressed="false">Light mode</button>
+      </div>
 
       <div id="auth-msg" class="auth-msg" role="alert"></div>
 
@@ -2523,6 +2700,9 @@
           <span class="dot" aria-hidden="true"></span>
           <span class="label">Connecting…</span>
         </span>
+        <button type="button" class="btn btn-ghost btn-sm theme-toggle" id="btn-theme" title="Switch dark or light mode" aria-pressed="false">
+          Light mode
+        </button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-audit-log" title="View your audit log">
           Audit log
         </button>
@@ -7469,10 +7649,25 @@
       return;
     }
     await loadSetupMasters();
+    if (typeof fetchStageData === 'function') await fetchStageData();
     openModal({
       title: 'New implementation',
+      wideAssign: true,
+      saveLabel: 'Save implementation',
+      cancelHint: 'Cancel discards unsaved tags.',
       fields: projectFields({ name: 'New implementation', description: '', status: 'active', company: '', clientName: '', branch: '', softwareName: '', targetDate: '' }),
+      onOpen: wireImplementationAssignForm,
       onSubmit(data) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setSync('error', "You're offline. Assignments can't be saved until the connection is back.");
+          return false;
+        }
+        const instructionId = data.instructionId || null;
+        const taken = instructionOwnerProject(instructionId, '');
+        if (taken) {
+          setSync('error', 'This instruction is already tagged to ' + taken.name + '. It cannot be assigned to another implementation.');
+          return false;
+        }
         const draft = {
           name: data.name.trim() || 'Untitled implementation',
           description: (data.description || '').trim(),
@@ -7483,9 +7678,10 @@
           softwareName: (data.softwareName || '').trim(),
           targetDate: data.targetDate || '',
           groupId: data.groupId || null,
-          instructionId: data.instructionId || null,
+          instructionId,
         };
         const assigneeIds = Array.isArray(data.assigneeIds) ? data.assigneeIds : (data.assigneeIds ? [data.assigneeIds] : []);
+        const unitIds = Array.isArray(data.unitIds) ? data.unitIds : (data.unitIds ? [data.unitIds] : []);
         (async () => {
           try {
             await runSync('Saving…', async () => {
@@ -7498,6 +7694,11 @@
               const mapped = mapProjectFromDb(row);
               state.projects.push(mapped);
               state.selectedProjectId = mapped.id;
+              await applyImplementationTags(mapped, {
+                unitIds,
+                setupId: data.setupId || '',
+                qaId: data.qaId || '',
+              });
               if (canAssignImplementation()) await syncProjectAssignees(mapped.id, assigneeIds);
               await writeAudit({
                 action: 'project.create',
@@ -7516,7 +7717,7 @@
             });
             render();
             showPane('main');
-            showSuccessToast('Implementation added successfully');
+            showSuccessToast('Saved. Tagged items stay on this implementation.');
           } catch { /* status already set */ }
         })();
       },
@@ -7531,12 +7732,32 @@
       return;
     }
     await loadSetupMasters();
+    if (typeof fetchStageData === 'function') await fetchStageData();
     openModal({
       title: 'Edit implementation',
+      wideAssign: true,
+      saveLabel: 'Save implementation',
+      cancelHint: 'Cancel discards unsaved tags.',
       fields: projectFields(p),
+      onOpen: wireImplementationAssignForm,
       onSubmit(data) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setSync('error', "You're offline. Assignments can't be saved until the connection is back.");
+          return false;
+        }
+        const nextInstructionId = p.instructionId || data.instructionId || null;
+        if (p.instructionId && data.instructionId && data.instructionId !== p.instructionId) {
+          setSync('error', 'This instruction is already tagged here. Once assigned, it cannot be assigned to another implementation.');
+          return false;
+        }
+        const taken = instructionOwnerProject(nextInstructionId, id);
+        if (taken) {
+          setSync('error', 'This instruction is already tagged to ' + taken.name + '. It cannot be assigned to another implementation.');
+          return false;
+        }
         const prev = { ...p };
         const assigneeIds = Array.isArray(data.assigneeIds) ? data.assigneeIds : (data.assigneeIds ? [data.assigneeIds] : []);
+        const unitIds = Array.isArray(data.unitIds) ? data.unitIds : (data.unitIds ? [data.unitIds] : []);
         p.name = (data.name || '').trim() || 'Untitled implementation';
         p.description = (data.description || '').trim();
         p.status = data.status || p.status || 'active';
@@ -7546,7 +7767,7 @@
         p.softwareName = (data.softwareName || '').trim();
         p.targetDate = data.targetDate || '';
         p.groupId = data.groupId || null;
-        p.instructionId = data.instructionId || null;
+        p.instructionId = nextInstructionId;
         render();
         (async () => {
           try {
@@ -7556,6 +7777,11 @@
                 .update(projectToDb(p))
                 .eq('id', id);
               if (error) throw error;
+              await applyImplementationTags(p, {
+                unitIds,
+                setupId: data.setupId || '',
+                qaId: data.qaId || '',
+              });
               if (canAssignImplementation()) await syncProjectAssignees(id, assigneeIds);
               await writeAudit({
                 action: 'project.update',
@@ -7746,12 +7972,23 @@
     }).join('') + '</div>';
   }
 
-  function instructionOptionsHtml(selectedId) {
-    const opts = ['<option value="">— No linked instruction —</option>'];
+  function instructionOwnerProject(instructionId, exceptProjectId) {
+    if (!instructionId) return null;
+    return (state.projects || []).find((p) => p.instructionId === instructionId && p.id !== exceptProjectId) || null;
+  }
+
+  function instructionOptionsHtml(selectedId, projectId) {
+    const opts = ['<option value="">Not assigned</option>'];
     const list = (instructions || []).slice().sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
     list.forEach((ins) => {
-      const label = (ins.title || 'Untitled') + (ins.client_name ? ' · ' + ins.client_name : '') + (ins.status ? ' (' + ins.status + ')' : '');
-      opts.push('<option value="' + escapeHtml(ins.id) + '"' + (selectedId === ins.id ? ' selected' : '') + '>' + escapeHtml(label) + '</option>');
+      const owner = instructionOwnerProject(ins.id, projectId || '');
+      const locked = !!owner;
+      const label = (ins.title || 'Untitled') + (ins.client_name ? ' · ' + ins.client_name : '') + (ins.status ? ' (' + ins.status + ')' : '')
+        + (locked ? ' — Already assigned' : '');
+      opts.push('<option value="' + escapeHtml(ins.id) + '"'
+        + (selectedId === ins.id ? ' selected' : '')
+        + (locked ? ' disabled' : '')
+        + '>' + escapeHtml(label) + '</option>');
     });
     return opts.join('');
   }
@@ -7766,14 +8003,11 @@
     const showAssign = canAssignImplementation();
     const showStruct = canManageStructure();
     return `
+      <p class="assign-hint">This implementation is the parent. Hardware, software, Setup, one QA, and one instruction tagged here cannot be assigned to another implementation.</p>
+      <div class="assign-step"><span><span class="step-num">P</span>Implementation details</span></div>
       <div class="form-group">
         <label for="f-name">Checklist title</label>
         <input id="f-name" name="name" required maxlength="120" value="${escapeHtml(p.name)}" placeholder="e.g. Tuan Tuan Greenhills checklist" ${showStruct ? '' : 'readonly'} />
-      </div>
-      <div class="form-group">
-        <label for="f-instruction">Linked Implementation Instruction</label>
-        <select id="f-instruction" name="instructionId">${instructionOptionsHtml(p.instructionId || '')}</select>
-        <p class="meta" style="font-size:0.72rem;color:var(--text-dim);margin:0.25rem 0 0">Sales creates instructions separately. Link an existing Travel Order / Client Itinerary here.</p>
       </div>
       ${showSetup ? `
       <div class="form-group">
@@ -7811,7 +8045,7 @@
       ${showAssign ? `
       <div class="form-group">
         <label>Assign to users</label>
-        <p class="meta" style="font-size:0.72rem;color:var(--text-dim);margin:0 0 0.35rem">Prefer <strong>Implementation Team</strong> members. Assignees can execute the checklist.</p>
+        <p class="meta" style="font-size:0.72rem;color:var(--text-dim);margin:0 0 0.35rem">People assigned to do the work. This is separate from tagging hardware, software, Setup, QA, and the instruction.</p>
         ${assigneeCheckboxesHtml(p.id)}
       </div>` : ''}
       ${showStruct ? `
@@ -7830,6 +8064,8 @@
       <input type="hidden" name="description" value="${escapeHtml(p.description || '')}" />
       <input type="hidden" name="status" value="${escapeHtml(p.status || 'active')}" />
       `}
+      <input type="hidden" id="assign-project-id" value="${escapeHtml(p.id || '')}" />
+      <div id="assign-fields">${implementationAssignFieldsHtml(p)}</div>
     `;
   }
 
@@ -8945,19 +9181,23 @@
   // ── Modal ──
   let modalHandler = null;
 
-  function openModal({ title, fields, onSubmit }) {
+  function openModal({ title, fields, onSubmit, wideAssign, saveLabel, cancelHint, onOpen }) {
     const backdrop = document.getElementById('modal-backdrop');
     const form = document.getElementById('modal-form');
+    const modal = document.getElementById('modal');
     document.getElementById('modal-title').textContent = title;
+    modal.classList.toggle('modal-assign', !!wideAssign);
     form.innerHTML = fields + `
       <div class="modal-actions">
+        ${cancelHint ? '<span class="meta" style="margin-right:auto;font-size:0.75rem;color:var(--text-dim)">' + escapeHtml(cancelHint) + '</span>' : ''}
         <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="submit" class="btn btn-primary">${escapeHtml(saveLabel || 'Save')}</button>
       </div>
     `;
     modalHandler = onSubmit;
     backdrop.hidden = false;
     document.getElementById('modal-cancel').onclick = closeModal;
+    if (typeof onOpen === 'function') onOpen(form);
     form.onsubmit = (e) => {
       e.preventDefault();
       const fd = new FormData(form);
@@ -8965,6 +9205,9 @@
       // Multi-checkbox support (assignment UI)
       if (form.querySelector('[name="assigneeIds"]')) {
         data.assigneeIds = fd.getAll('assigneeIds');
+      }
+      if (form.querySelector('[name="unitIds"]')) {
+        data.unitIds = fd.getAll('unitIds');
       }
       let ok = true;
       if (modalHandler) {
@@ -8984,6 +9227,7 @@
 
   function closeModal() {
     document.getElementById('modal-backdrop').hidden = true;
+    document.getElementById('modal')?.classList.remove('modal-assign');
     modalHandler = null;
   }
 
@@ -9425,14 +9669,11 @@
           <span class="fact-value ${targetCls}">${project.targetDate ? formatDue(project.targetDate) : 'Not set'}</span>
         </div>
         <div class="fact" style="grid-column:1/-1">
-          <span class="fact-label">Linked instruction</span>
-          <span class="fact-value ${project.instructionId ? '' : 'empty'}">${project.instructionId ? escapeHtml(instructionLabel(project.instructionId)) : 'Not linked'}</span>
-        </div>
-        <div class="fact" style="grid-column:1/-1">
           <span class="fact-label">Assigned users</span>
           <div class="fact-value">${assigneeChipsHtml(project.id)}</div>
         </div>
       </div>
+      ${implementationRecordHtml(project)}
     `;
 
     main.innerHTML = `
@@ -9655,6 +9896,9 @@
   // ── Event delegation ──
   document.getElementById('btn-add-project').addEventListener('click', addProject);
   document.getElementById('btn-audit-log').addEventListener('click', openAuditLog);
+  document.getElementById('btn-theme')?.addEventListener('click', toggleTheme);
+  document.getElementById('btn-theme-auth')?.addEventListener('click', toggleTheme);
+  applyTheme(currentTheme());
 
   document.getElementById('project-list').addEventListener('click', (e) => {
     const actionBtn = e.target.closest('[data-action]');
@@ -10456,8 +10700,12 @@
   let stageSchemaReady = {
     units: false, setup: false, qaItems: false, qaChecks: false,
     training: false, monitors: false, days: false, issues: false, signoffs: false,
+    setupTags: false, qaTags: false,
   };
   let clientUnits = [];
+  let implementationSetups = [];
+  let implementationQas = [];
+  let assignLoadState = 'idle';
   let unitSetupChecks = [];
   let qaComplianceItems = [];
   let qaComplianceChecks = [];
@@ -10489,7 +10737,8 @@
 
   async function fetchStageData() {
     if (!supabase) return;
-    const [u, s, qi, qc, tr, mon, days, iss, sig] = await Promise.all([
+    assignLoadState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'loading';
+    const [u, s, qi, qc, tr, mon, days, iss, sig, su, qa] = await Promise.all([
       fetchStageTable('client_units', 'created_at'),
       fetchStageTable('unit_setup_checks', 'checked_at'),
       fetchStageTable('qa_compliance_items', 'sort_order'),
@@ -10499,10 +10748,13 @@
       fetchStageTable('golive_days', 'day_number'),
       fetchStageTable('golive_issues', 'created_at'),
       fetchStageTable('golive_signoffs', 'created_at'),
+      fetchStageTable('implementation_setups', 'created_at'),
+      fetchStageTable('implementation_qas', 'created_at'),
     ]);
     stageSchemaReady = {
       units: u.ok, setup: s.ok, qaItems: qi.ok, qaChecks: qc.ok,
       training: tr.ok, monitors: mon.ok, days: days.ok, issues: iss.ok, signoffs: sig.ok,
+      setupTags: su.ok, qaTags: qa.ok,
     };
     clientUnits = u.rows;
     unitSetupChecks = s.rows;
@@ -10513,6 +10765,11 @@
     goliveDays = days.rows;
     goliveIssues = iss.rows;
     goliveSignoffs = sig.rows;
+    implementationSetups = su.rows;
+    implementationQas = qa.rows;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) assignLoadState = 'offline';
+    else if (!u.ok) assignLoadState = 'error';
+    else assignLoadState = 'ready';
   }
 
   function unitsForProject(pid) {
@@ -10541,7 +10798,9 @@
       + '<div class="fact"><span class="fact-label">Client</span><span class="fact-value">' + escapeHtml(project.clientName || 'Not set') + '</span></div>'
       + '<div class="fact"><span class="fact-label">Branch</span><span class="fact-value">' + escapeHtml(project.branch || 'Not set') + '</span></div>'
       + '<div class="fact"><span class="fact-label">Software</span><span class="fact-value">' + escapeHtml(project.softwareName || 'Not set') + '</span></div>'
-      + '</div></div></div>';
+      + '</div>'
+      + implementationRecordHtml(project)
+      + '</div></div>';
   }
   function emptyProjectHtml(label) {
     return '<div class="empty"><p>No implementation selected</p><p class="sub">Select an implementation in the sidebar to open ' + escapeHtml(label) + '.</p></div>';
@@ -10587,11 +10846,19 @@
 
   function renderInventoryStage(main, project) {
     const units = unitsForProject(project.id);
+    const available = availableUnitsForClient(project.clientName);
     const canWrite = isAdminRole();
-    const editing = editingUnitId ? units.find((u) => u.id === editingUnitId) : null;
+    const editing = editingUnitId ? (units.find((u) => u.id === editingUnitId) || available.find((u) => u.id === editingUnitId)) : null;
     main.innerHTML = projectHeaderHtml(project, 'Stage 1 — Admin lists every hardware and software unit that needs setup. Record serial number, model, and other identifying details.')
       + schemaNotice(['units'])
-      + '<div class="stage-banner"><strong>' + units.length + '</strong> unit(s) listed for this client.</div>'
+      + '<div class="stage-banner"><strong>' + units.length + '</strong> unit(s) tagged to this implementation. <strong>' + available.length + '</strong> available for this client.</div>'
+      + (available.length ? '<div class="stage-banner">Available units stay listed for this client until they are tagged on the implementation record.</div>' : '')
+      + (available.length ? '<div class="unit-grid">' + available.map((u) => {
+        return '<article class="unit-card"><h3>' + escapeHtml(u.unit_type || 'Unit') + ' · ' + escapeHtml(u.unit_name || u.kind) + ' <span class="pill avail">Available</span></h3>'
+          + '<div class="unit-meta"><span>Serial <strong>' + escapeHtml(u.serial_number || '—') + '</strong></span><span>Kind <strong>' + escapeHtml(u.kind || '—') + '</strong></span></div>'
+          + (canWrite ? '<div class="stage-actions"><button type="button" class="btn btn-ghost btn-sm" data-edit-unit="' + escapeHtml(u.id) + '">Edit</button><button type="button" class="btn btn-danger btn-sm" data-del-unit="' + escapeHtml(u.id) + '">Delete</button></div>' : '')
+          + '</article>';
+      }).join('') + '</div>' : '')
       + '<div class="unit-grid">' + (units.length ? units.map((u) => {
         return '<article class="unit-card"><h3>' + escapeHtml(u.unit_type || 'Unit') + ' · ' + escapeHtml(u.unit_name || u.kind) + ' <span class="pill">' + escapeHtml(u.kind) + '</span></h3>'
           + '<div class="unit-meta">'
@@ -10648,10 +10915,19 @@
           const { error } = await supabase.from('client_units').update(Object.assign({ updated_at: new Date().toISOString() }, payload)).eq('id', editingUnitId);
           if (error) throw error;
         } else {
-          const { error } = await supabase.from('client_units').insert(Object.assign({
-            project_id: state.selectedProjectId,
+          const project = getProject(state.selectedProjectId);
+          const insertRow = Object.assign({
             listed_by: currentUserId(),
-          }, payload));
+          }, payload);
+          // After the exclusive-tag migration, Stage 1 lists units for the client as Available.
+          // Until then, keep tagging the unit to the selected implementation.
+          if (stageSchemaReady.setupTags) {
+            insertRow.project_id = null;
+            insertRow.client_name = (project && project.clientName) || '';
+          } else {
+            insertRow.project_id = state.selectedProjectId;
+          }
+          const { error } = await supabase.from('client_units').insert(insertRow);
           if (error) throw error;
         }
         await writeAudit({ action: editingUnitId ? 'unit.update' : 'unit.create', entityType: 'client_unit', entityLabel: payload.unit_type + ' ' + payload.unit_name, details: payload });
@@ -11118,6 +11394,276 @@
     } catch (err) {
       setSync('error', 'Could not save sign-off: ' + (err.message || 'error'));
     }
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+  function applyTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.documentElement.style.colorScheme = next;
+    try { localStorage.setItem('checklist-hub:theme', next); } catch (_) {}
+    const label = next === 'light' ? 'Dark mode' : 'Light mode';
+    document.querySelectorAll('.theme-toggle').forEach((btn) => {
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', next === 'light' ? 'true' : 'false');
+      btn.title = next === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+    });
+  }
+  function toggleTheme() {
+    applyTheme(currentTheme() === 'light' ? 'dark' : 'light');
+  }
+
+  function projectNameById(id) {
+    const p = (state.projects || []).find((x) => x.id === id);
+    return (p && p.name) || 'another implementation';
+  }
+  function unitClientName(unit) {
+    if (unit && unit.client_name) return String(unit.client_name);
+    const p = unit && unit.project_id ? getProject(unit.project_id) : null;
+    return (p && p.clientName) || '';
+  }
+  function unitDisplayName(unit) {
+    return (unit.unit_name || unit.unit_type || unit.kind || 'Unit');
+  }
+  function availableUnitsForClient(clientName) {
+    const c = String(clientName || '').trim().toLowerCase();
+    return clientUnits.filter((u) => !u.project_id && (!c || unitClientName(u).trim().toLowerCase() === c));
+  }
+  function unitsForAssignList(clientName, projectId) {
+    const c = String(clientName || '').trim().toLowerCase();
+    return clientUnits.filter((u) => {
+      if (projectId && u.project_id === projectId) return true;
+      const sameClient = c && unitClientName(u).trim().toLowerCase() === c;
+      if (sameClient) return true;
+      if (!u.project_id && !c) return true;
+      return false;
+    });
+  }
+  function setupForProject(projectId) {
+    return implementationSetups.find((s) => s.project_id === projectId) || null;
+  }
+  function qaForProject(projectId) {
+    return implementationQas.find((q) => q.project_id === projectId) || null;
+  }
+  function assignStateBanner() {
+    if (assignLoadState === 'loading') return '<div class="assign-state">Loading assignments…</div>';
+    if (assignLoadState === 'offline') return '<div class="assign-state">You\'re offline. Assignments can\'t be saved until the connection is back.</div>';
+    if (assignLoadState === 'error') return '<div class="assign-state">Could not load assignments. Try again.</div>';
+    return '';
+  }
+  function implementationRecordHtml(project) {
+    if (!project) return '';
+    const units = unitsForProject(project.id);
+    const setup = setupForProject(project.id);
+    const qa = qaForProject(project.id);
+    const unitMeta = units.length
+      ? units.map((u) => unitDisplayName(u) + (u.serial_number ? ' SN-' + u.serial_number : '')).join(', ')
+      : 'None yet';
+    const hwOn = units.length > 0;
+    const setupOn = !!setup;
+    const qaOn = !!qa;
+    const instrOn = !!project.instructionId;
+    return '<div class="impl-record">'
+      + '<div class="impl-stages">'
+      + '<span class="' + (hwOn ? 'on' : '') + '">1 Hardware &amp; Software</span>'
+      + '<span class="' + (setupOn ? 'on' : '') + '">2 Setup</span>'
+      + '<span class="' + (qaOn ? 'on' : '') + '">3 QA</span>'
+      + '<span class="' + (instrOn ? 'on' : '') + '">4 Instruction</span>'
+      + '<span>5 Implementation</span>'
+      + '<span>6 Post-Go-Live</span>'
+      + '</div>'
+      + '<div class="impl-sum">'
+      + '<div class="item"><div>Hardware and software<br /><span class="meta">' + escapeHtml(unitMeta) + '</span></div><span class="pill ' + (hwOn ? 'ok' : 'wait') + '">' + (hwOn ? 'Tagged here' : 'Not assigned') + '</span></div>'
+      + '<div class="item"><div>Setup<br /><span class="meta">' + escapeHtml(setup ? setup.label : 'None yet') + '</span></div><span class="pill ' + (setupOn ? 'ok' : 'wait') + '">' + (setupOn ? 'Tagged here' : 'Not assigned') + '</span></div>'
+      + '<div class="item"><div>QA<br /><span class="meta">' + escapeHtml(qa ? qa.label : 'None yet') + '</span></div><span class="pill ' + (qaOn ? 'ok' : 'wait') + '">' + (qaOn ? 'Tagged here' : 'Not assigned') + '</span></div>'
+      + '<div class="item"><div>Instruction<br /><span class="meta">' + escapeHtml(project.instructionId ? instructionLabel(project.instructionId) : 'None yet') + '</span></div><span class="pill ' + (instrOn ? 'ok' : 'wait') + '">' + (instrOn ? 'Tagged here' : 'Not assigned') + '</span></div>'
+      + '</div>'
+      + '<p class="assign-note">Stages 5 and 6, store setup and post-go-live, stay on this same implementation. They are not assigned as separate tags.</p>'
+      + '</div>';
+  }
+  function hardwareAssignHtml(project) {
+    const clientName = project.clientName || '';
+    const rows = unitsForAssignList(clientName, project.id || '');
+    const selected = rows.filter((u) => project.id && u.project_id === project.id);
+    const hw = selected.filter((u) => u.kind === 'hardware').length;
+    const sw = selected.filter((u) => u.kind === 'software').length;
+    const locked = rows.filter((u) => u.project_id && u.project_id !== project.id);
+    let body = '';
+    if (assignLoadState === 'loading') body = '<div class="assign-state">Loading assignments…</div>';
+    else if (!rows.length) body = '<div class="empty"><p>No hardware or software listed for this client yet.</p></div>';
+    else {
+      body = '<div class="assign-list"><div class="assign-row headrow"><span></span><span>Unit</span><span>Kind</span><span>Serial</span><span>Assignment</span></div>'
+        + rows.map((u) => {
+          const taggedHere = project.id && u.project_id === project.id;
+          const already = u.project_id && u.project_id !== project.id;
+          const pill = taggedHere ? '<span class="pill ok">Tagged here</span>'
+            : already ? '<span class="pill lock">Already assigned</span>'
+              : '<span class="pill avail">Available</span>';
+          const disabled = taggedHere || already ? ' disabled' : '';
+          const checked = taggedHere ? ' checked' : '';
+          return '<div class="assign-row' + (already ? ' locked' : '') + '">'
+            + '<input type="checkbox" name="unitIds" value="' + escapeHtml(u.id) + '"' + checked + disabled + ' />'
+            + '<span>' + escapeHtml(unitDisplayName(u)) + '</span>'
+            + '<span>' + escapeHtml(u.kind === 'software' ? 'Software' : 'Hardware') + '</span>'
+            + '<span>' + escapeHtml(u.serial_number || '—') + '</span>'
+            + pill + '</div>';
+        }).join('') + '</div>';
+    }
+    const blocked = locked.map((u) => '<div class="assign-blocked">' + escapeHtml(unitDisplayName(u)) + ' is already tagged to ' + escapeHtml(projectNameById(u.project_id)) + '. It cannot be assigned to this implementation.</div>').join('');
+    return '<div class="assign-step"><span><span class="step-num">1</span>Hardware and software</span><span class="pill ' + (selected.length ? 'ok' : 'wait') + '">'
+      + (selected.length ? (hw + ' hardware, ' + sw + ' software selected') : 'None selected') + '</span></div>'
+      + '<p class="assign-hint">Only units listed for this client. A unit already tagged to another implementation stays visible, but it cannot be selected.</p>'
+      + body + blocked;
+  }
+  function setupAssignHtml(project) {
+    const current = project.id ? setupForProject(project.id) : null;
+    const client = String(project.clientName || '').trim().toLowerCase();
+    const options = ['<option value="">Not assigned</option>'];
+    if (!current) options.push('<option value="__new_setup__">Setup — ' + escapeHtml(project.clientName || 'this client') + (project.branch ? ', ' + escapeHtml(project.branch) : '') + '</option>');
+    implementationSetups.forEach((s) => {
+      const sameClient = !client || String(s.client_name || '').trim().toLowerCase() === client;
+      const taggedHere = project.id && s.project_id === project.id;
+      const locked = s.project_id && s.project_id !== project.id;
+      if (!sameClient && !locked && !taggedHere) return;
+      options.push('<option value="' + escapeHtml(s.id) + '"' + (taggedHere ? ' selected' : '') + (locked || taggedHere ? ' disabled' : '') + '>'
+        + escapeHtml(s.label) + (locked ? ' — Already assigned' : '') + '</option>');
+    });
+    const locked = implementationSetups.filter((s) => s.project_id && s.project_id !== project.id);
+    const blocked = locked.map((s) => '<div class="assign-blocked">' + escapeHtml(s.label) + ' is already assigned to ' + escapeHtml(projectNameById(s.project_id)) + '. It cannot be assigned here.</div>').join('');
+    const missing = stageSchemaReady.setupTags ? '' : '<div class="stage-banner stage-missing">Apply <code>supabase/migrations/20261225180000_implementation_exclusive_tags.sql</code> before Setup can be tagged.</div>';
+    return '<div class="assign-step"><span><span class="step-num">2</span>Setup</span><span class="pill ' + (current ? 'ok' : 'wait') + '">' + (current ? '1 assigned' : 'Not assigned') + '</span></div>'
+      + missing
+      + '<div class="assign-pick"><label class="lbl" for="f-setup">Setup for this implementation</label>'
+      + '<select id="f-setup" name="setupId"' + (current ? ' disabled' : '') + '>' + options.join('') + '</select>'
+      + (current ? '<input type="hidden" name="setupId" value="' + escapeHtml(current.id) + '" />' : '')
+      + '<div class="assign-pickline"><span class="meta">Setup Team installs and tests the tagged hardware and software.</span><span class="pill ' + (current ? 'ok' : 'wait') + '">' + (current ? 'Tagged here' : 'Not assigned') + '</span></div>'
+      + blocked + '</div>';
+  }
+  function qaAssignHtml(project) {
+    const current = project.id ? qaForProject(project.id) : null;
+    const client = String(project.clientName || '').trim().toLowerCase();
+    const options = ['<option value="">Select one QA…</option>'];
+    if (!current) options.push('<option value="__new_qa__">QA check — ' + escapeHtml(project.clientName || 'this client') + '</option>');
+    implementationQas.forEach((q) => {
+      const sameClient = !client || String(q.client_name || '').trim().toLowerCase() === client;
+      const taggedHere = project.id && q.project_id === project.id;
+      const locked = q.project_id && q.project_id !== project.id;
+      if (!sameClient && !locked && !taggedHere) return;
+      options.push('<option value="' + escapeHtml(q.id) + '"' + (taggedHere ? ' selected' : '') + (locked || taggedHere ? ' disabled' : '') + '>'
+        + escapeHtml(q.label) + (locked ? ' — Already assigned' : '') + '</option>');
+    });
+    const locked = implementationQas.filter((q) => q.project_id && q.project_id !== project.id);
+    const blocked = locked.map((q) => '<div class="assign-blocked">' + escapeHtml(q.label) + ' is already assigned to ' + escapeHtml(projectNameById(q.project_id)) + '. It cannot be assigned here.</div>').join('');
+    const missing = stageSchemaReady.qaTags ? '' : '<div class="stage-banner stage-missing">Apply <code>supabase/migrations/20261225180000_implementation_exclusive_tags.sql</code> before QA can be tagged.</div>';
+    return '<div class="assign-step"><span><span class="step-num">3</span>QA</span><span class="pill ' + (current ? 'ok' : 'wait') + '">' + (current ? '1 QA' : 'Choose one') + '</span></div>'
+      + missing
+      + '<div class="assign-pick"><label class="lbl" for="f-qa">One QA for this implementation</label>'
+      + '<select id="f-qa" name="qaId"' + (current ? ' disabled' : '') + '>' + options.join('') + '</select>'
+      + (current ? '<input type="hidden" name="qaId" value="' + escapeHtml(current.id) + '" />' : '')
+      + '<div class="assign-pickline"><span class="meta">Only one QA can be tagged to this implementation.</span><span class="pill ' + (current ? 'ok' : 'wait') + '">' + (current ? 'Tagged here' : 'Not assigned') + '</span></div>'
+      + blocked + '</div>';
+  }
+  function instructionAssignHtml(project) {
+    const locked = (instructions || []).filter((ins) => instructionOwnerProject(ins.id, project.id || ''));
+    const blocked = locked.map((ins) => {
+      const owner = instructionOwnerProject(ins.id, project.id || '');
+      return '<div class="assign-blocked">This instruction is already tagged to ' + escapeHtml(owner ? owner.name : 'another implementation') + '. It cannot be assigned to another implementation.</div>';
+    }).join('');
+    const tagged = !!project.instructionId;
+    return '<div class="assign-step"><span><span class="step-num">4</span>Instruction</span><span class="pill ' + (tagged ? 'ok' : 'wait') + '">' + (tagged ? '1 instruction' : 'Not assigned') + '</span></div>'
+      + '<div class="assign-pick"><label class="lbl" for="f-instruction">Linked Implementation Instruction</label>'
+      + '<select id="f-instruction" name="instructionId"' + (tagged ? ' disabled' : '') + '>' + instructionOptionsHtml(project.instructionId || '', project.id || '') + '</select>'
+      + (tagged ? '<input type="hidden" name="instructionId" value="' + escapeHtml(project.instructionId) + '" />' : '')
+      + '<div class="assign-pickline"><span class="meta">One instruction only. After it is tagged here, it cannot be linked to another implementation.</span><span class="pill ' + (tagged ? 'ok' : 'wait') + '">' + (tagged ? 'Tagged here' : 'Not assigned') + '</span></div>'
+      + blocked + '</div>'
+      + '<p class="assign-note">Stages 5 and 6, store setup and post-go-live, stay on this same implementation. They are not assigned as separate tags.</p>';
+  }
+  function implementationAssignFieldsHtml(project) {
+    return assignStateBanner()
+      + hardwareAssignHtml(project)
+      + setupAssignHtml(project)
+      + qaAssignHtml(project)
+      + instructionAssignHtml(project);
+  }
+  function wireImplementationAssignForm(form) {
+    const refresh = () => {
+      const clientInput = form.querySelector('[name="clientName"]');
+      const branchInput = form.querySelector('[name="branch"]');
+      const projectId = (form.querySelector('#assign-project-id') || {}).value || '';
+      const existing = projectId ? getProject(projectId) : null;
+      const project = {
+        id: projectId,
+        clientName: clientInput ? clientInput.value : '',
+        branch: branchInput ? branchInput.value : '',
+        instructionId: existing ? (existing.instructionId || '') : ((form.querySelector('[name="instructionId"]') || {}).value || ''),
+        name: (form.querySelector('[name="name"]') || {}).value || '',
+      };
+      const wrap = form.querySelector('#assign-fields');
+      if (wrap) wrap.innerHTML = implementationAssignFieldsHtml(project);
+    };
+    form.querySelector('[name="clientName"]')?.addEventListener('input', refresh);
+    form.querySelector('[name="clientName"]')?.addEventListener('change', refresh);
+    form.querySelector('[name="branch"]')?.addEventListener('input', refresh);
+  }
+  async function applyImplementationTags(project, tags) {
+    const unitIds = (tags.unitIds || []).filter(Boolean);
+    for (const unitId of unitIds) {
+      const unit = clientUnits.find((u) => u.id === unitId);
+      if (!unit) continue;
+      if (unit.project_id && unit.project_id !== project.id) {
+        throw new Error(unitDisplayName(unit) + ' is already tagged to ' + projectNameById(unit.project_id) + '. It cannot be assigned to this implementation.');
+      }
+      if (!unit.project_id) {
+        const { error } = await supabase.from('client_units').update({ project_id: project.id, updated_at: new Date().toISOString() }).eq('id', unitId).is('project_id', null);
+        if (error) throw error;
+      }
+    }
+    if (tags.setupId) {
+      if (tags.setupId === '__new_setup__') {
+        if (!stageSchemaReady.setupTags) throw new Error('Apply the exclusive tags migration before tagging Setup.');
+        const { error } = await supabase.from('implementation_setups').insert({
+          label: 'Setup — ' + (project.clientName || project.name) + (project.branch ? ', ' + project.branch : ''),
+          client_name: project.clientName || '',
+          branch: project.branch || '',
+          project_id: project.id,
+          created_by: currentUserId(),
+        });
+        if (error) throw error;
+      } else {
+        const setup = implementationSetups.find((s) => s.id === tags.setupId);
+        if (setup && setup.project_id && setup.project_id !== project.id) {
+          throw new Error(setup.label + ' is already assigned to ' + projectNameById(setup.project_id) + '. It cannot be assigned here.');
+        }
+        if (setup && !setup.project_id) {
+          const { error } = await supabase.from('implementation_setups').update({ project_id: project.id, updated_at: new Date().toISOString() }).eq('id', setup.id).is('project_id', null);
+          if (error) throw error;
+        }
+      }
+    }
+    if (tags.qaId && tags.qaId !== '') {
+      if (tags.qaId === '__new_qa__') {
+        if (!stageSchemaReady.qaTags) throw new Error('Apply the exclusive tags migration before tagging QA.');
+        const { error } = await supabase.from('implementation_qas').insert({
+          label: 'QA check — ' + (project.clientName || project.name),
+          client_name: project.clientName || '',
+          project_id: project.id,
+          created_by: currentUserId(),
+        });
+        if (error) throw error;
+      } else {
+        const qa = implementationQas.find((q) => q.id === tags.qaId);
+        if (qa && qa.project_id && qa.project_id !== project.id) {
+          throw new Error(qa.label + ' is already assigned to ' + projectNameById(qa.project_id) + '. It cannot be assigned here.');
+        }
+        if (qa && !qa.project_id) {
+          const { error } = await supabase.from('implementation_qas').update({ project_id: project.id, updated_at: new Date().toISOString() }).eq('id', qa.id).is('project_id', null);
+          if (error) throw error;
+        }
+      }
+    }
+    await fetchStageData();
   }
 
   init();
