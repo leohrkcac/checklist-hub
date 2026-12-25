@@ -89,6 +89,17 @@ The existing implementation checklist remains the Done / Pending list for store 
 - Stage 6 has no named owner. Default: Implementation Team records daily monitoring and sign-off; Helpdesk Support updates issue coordination; Admin and Super Admin can do both.
 - Instructions stay editable by Sales (create capability) and Admin / Super Admin. Other stage owners can open the form to read the schedule.
 
+## Maintenance
+
+Admin and Super Admin get a Maintenance area with Hardware, Software, Users, and Roles.
+
+- Hardware uses `setup_hardware`, a reusable master seeded with POS Server, Cashier POS, Ordering POS, Printer, Switch Hub, KDS, and Dispatch. Stage 1 picks from this list and still keeps the original unit types, including Other.
+- Software reuses `setup_software`. Existing records are unchanged.
+- Users reuses the existing Users list. Super Admin still changes Admin/User roles and activate/deactivate. Admin can view accounts.
+- Roles shows Super Admin, Admin, and User, plus groups as team roles. Super Admin protections stay: Super Admin accounts cannot be demoted in the UI, and only Super Admin can activate or deactivate.
+
+The hardware master migration is `supabase/migrations/20261225153000_maintenance_hardware_master.sql` and is not applied by this change.
+
 ## Until the migration is applied
 
 The rebuilt page still runs against the current live schema. New stage tables that are missing show an empty state and a note that the SQL migration must be applied. Existing sign-in, remarks, assign, audit, setup, groups, users, and pending approval keep using the current tables.

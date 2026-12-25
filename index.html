@@ -1134,6 +1134,16 @@
     .modal.modal-wide {
       max-width: 560px;
     }
+    #maintenance-modal.modal-wide {
+      max-width: 46rem;
+      width: min(46rem, 96vw);
+      max-height: 88vh;
+    }
+    #maintenance-modal .admin-list,
+    #maintenance-modal #maint-roles-body {
+      max-height: min(62vh, 34rem);
+      overflow-y: auto;
+    }
 
     .confirm-message {
       color: var(--text-muted);
@@ -2520,6 +2530,9 @@
         <button type="button" class="btn btn-ghost btn-sm" id="btn-instructions" title="Open Instructions module" hidden>
           Instructions
         </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-maintenance" title="Admin Maintenance: Hardware, Software, Users, Roles" hidden>
+          Maintenance
+        </button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-setup" title="Manage Company / Client / Branch / Software masters" hidden>
           Setup
         </button>
@@ -2811,6 +2824,49 @@
     </div>
   </div>
 
+  <!-- Maintenance (admin + super_admin) -->
+  <div class="modal-backdrop" id="maintenance-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="maintenance-title">
+    <div class="modal modal-wide" id="maintenance-modal">
+      <h3 id="maintenance-title">Maintenance</h3>
+      <p class="meta" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.75rem">Admin / Super Admin — manage reusable hardware, software masters, user accounts, and roles. Super Admin protections for role changes, activate, and deactivate stay in place.</p>
+      <div class="admin-tabs" role="tablist" id="maintenance-tabs">
+        <button type="button" class="active" data-maint-tab="hardware">Hardware</button>
+        <button type="button" data-maint-tab="software">Software</button>
+        <button type="button" data-maint-tab="users">Users</button>
+        <button type="button" data-maint-tab="roles">Roles</button>
+      </div>
+      <div id="maint-panel-hardware" class="admin-section active">
+        <p class="meta" id="maint-hardware-hint" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">Reusable hardware types for Stage 1. Existing unit types stay available even if this list is empty.</p>
+        <div class="admin-row">
+          <input id="maint-hardware-name" maxlength="120" placeholder="Hardware type e.g. Cashier POS" />
+          <input id="maint-hardware-notes" maxlength="200" placeholder="Notes (optional)" />
+          <button type="button" class="btn btn-primary btn-sm" id="maint-hardware-add">Add</button>
+        </div>
+        <ul class="admin-list" id="maint-hardware-list"></ul>
+      </div>
+      <div id="maint-panel-software" class="admin-section">
+        <p class="meta" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">Same Software master used by Setup. Existing software records stay in this list.</p>
+        <div class="admin-row">
+          <input id="maint-software-name" maxlength="120" placeholder="Software name e.g. Point of Sale" />
+          <button type="button" class="btn btn-primary btn-sm" id="maint-software-add">Add</button>
+        </div>
+        <ul class="admin-list" id="maint-software-list"></ul>
+      </div>
+      <div id="maint-panel-users" class="admin-section">
+        <p class="meta" id="maint-users-hint" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">User accounts. Super Admin can change Admin/User roles and activate or deactivate accounts.</p>
+        <ul class="admin-list users-list" id="maint-users-list"></ul>
+      </div>
+      <div id="maint-panel-roles" class="admin-section">
+        <p class="meta" style="color:var(--text-dim);font-size:0.75rem;margin:0 0 0.55rem">Account roles are Super Admin, Admin, and User. Groups act as team roles. Super Admin protections are unchanged.</p>
+        <div id="maint-roles-body"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="maintenance-refresh">Refresh</button>
+        <button type="button" class="btn btn-primary" id="maintenance-close">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Users (super_admin) -->
   <div class="modal-backdrop" id="users-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="users-title">
     <div class="modal modal-wide" id="users-modal">
@@ -2943,6 +2999,8 @@
   let assignableProfiles = [];
   /** @type {{ companies: {id:string,name:string}[], clients: {id:string,name:string,company_id?:string|null}[], software: {id:string,name:string}[], branches: {id:string,name:string,client_id?:string|null}[] }} */
   let setupMasters = { companies: [], clients: [], software: [], branches: [] };
+  let hardwareMasters = [];
+  let hardwareMasterReady = false;
 
   /** Map legacy UI/DB roles → canonical v2 roles. */
   function normalizeRole(role) {
@@ -3837,6 +3895,7 @@
     }
     if (canManageStructure() || canAssignImplementation()) await fetchAssignableProfiles();
     await loadSetupMasters();
+    await loadHardwareMasters();
     await fetchInstructions();
     const [projRes, taskRes] = await Promise.all([
       supabase.from('projects').select('*').order('created_at', { ascending: true }),
@@ -5077,6 +5136,7 @@
     const badge = document.getElementById('user-role-badge');
     const approvalsBtn = document.getElementById('btn-delete-approvals');
     const setupBtn = document.getElementById('btn-setup');
+    const maintBtn = document.getElementById('btn-maintenance');
     const instrBtn = document.getElementById('btn-instructions');
     const adminBtn = document.getElementById('btn-admin');
     const usersBtn = document.getElementById('btn-users');
@@ -5107,6 +5167,7 @@
     const instrTab = document.getElementById('module-tab-instructions');
     if (instrTab) instrTab.hidden = false;
     if (setupBtn) setupBtn.hidden = !canCreateImplementation();
+    if (maintBtn) maintBtn.hidden = !isAdminRole();
     try { applyModuleUI(); } catch (_) {}
     if (adminBtn) adminBtn.hidden = !isSuperAdmin();
     if (usersBtn) usersBtn.hidden = !isSuperAdmin();
@@ -6359,6 +6420,40 @@
     return setupMasters;
   }
 
+  async function loadHardwareMasters() {
+    hardwareMasters = [];
+    hardwareMasterReady = false;
+    if (!supabase) return hardwareMasters;
+    try {
+      const { data, error } = await supabase.from('setup_hardware').select('id, name, notes').order('name', { ascending: true });
+      if (error) throw error;
+      hardwareMasters = data || [];
+      hardwareMasterReady = true;
+    } catch (err) {
+      console.warn('setup_hardware is unavailable until the Maintenance migration is applied:', err);
+      hardwareMasters = [];
+      hardwareMasterReady = false;
+    }
+    return hardwareMasters;
+  }
+
+  function unitTypeChoices(current) {
+    const names = [];
+    const seen = new Set();
+    const add = (name) => {
+      const n = String(name || '').trim();
+      if (!n) return;
+      const key = n.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      names.push(n);
+    };
+    hardwareMasters.forEach((r) => add(r.name));
+    UNIT_TYPES.forEach(add);
+    add(current);
+    return names;
+  }
+
   function setupCompanyNameById(id) {
     if (!id) return '';
     const row = setupMasters.companies.find((r) => r.id === id);
@@ -6906,6 +7001,184 @@
   }
 
 
+  // ── Maintenance (admin + super_admin) ──
+  function canOpenMaintenance() {
+    return isAdminRole();
+  }
+  function openMaintenance() {
+    if (!canOpenMaintenance()) return;
+    document.getElementById('maintenance-backdrop').hidden = false;
+    switchMaintenanceTab('hardware');
+    refreshMaintenance();
+  }
+  function closeMaintenance() {
+    const el = document.getElementById('maintenance-backdrop');
+    if (el) el.hidden = true;
+  }
+  function switchMaintenanceTab(tab) {
+    document.querySelectorAll('#maintenance-tabs button').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-maint-tab') === tab);
+    });
+    ['hardware', 'software', 'users', 'roles'].forEach((t) => {
+      const panel = document.getElementById('maint-panel-' + t);
+      if (panel) panel.classList.toggle('active', t === tab);
+    });
+  }
+  async function refreshMaintenance() {
+    await loadHardwareMasters();
+    await loadSetupMasters();
+    renderHardwareMasterList();
+    renderMaintenanceSoftwareList();
+    await loadUsersAdminList('maint-users-list');
+    await renderMaintenanceRoles();
+  }
+  function renderHardwareMasterList() {
+    const list = document.getElementById('maint-hardware-list');
+    const hint = document.getElementById('maint-hardware-hint');
+    if (!list) return;
+    if (!hardwareMasterReady) {
+      if (hint) hint.textContent = 'Apply supabase/migrations/20261225153000_maintenance_hardware_master.sql before Hardware Maintenance can save. Stage 1 still uses the existing unit types.';
+      list.innerHTML = '<li><span class="meta">Hardware master table is not available yet. Stage 1 continues to use POS Server, Cashier POS, Ordering POS, Printer, Switch Hub, KDS, Dispatch, and Other.</span></li>';
+      return;
+    }
+    if (hint) hint.textContent = 'Reusable hardware types for Stage 1. Existing unit types stay available even if this list is empty.';
+    if (!hardwareMasters.length) {
+      list.innerHTML = '<li><span class="meta">No hardware types yet. Add one above.</span></li>';
+      return;
+    }
+    list.innerHTML = hardwareMasters.map((r) =>
+      '<li><div><div>' + escapeHtml(r.name) + '</div>'
+      + (r.notes ? '<div class="meta">' + escapeHtml(r.notes) + '</div>' : '')
+      + '</div><button type="button" class="btn btn-ghost btn-sm" data-hw-del="' + escapeHtml(r.id) + '" data-hw-name="' + escapeHtml(r.name) + '">Delete</button></li>'
+    ).join('');
+    list.querySelectorAll('[data-hw-del]').forEach((btn) => {
+      btn.addEventListener('click', () => deleteHardwareMaster(btn.getAttribute('data-hw-del'), btn.getAttribute('data-hw-name')));
+    });
+  }
+  function renderMaintenanceSoftwareList() {
+    const list = document.getElementById('maint-software-list');
+    if (!list) return;
+    const rows = setupMasters.software || [];
+    if (!rows.length) {
+      list.innerHTML = '<li><span class="meta">No software masters yet. Add one above.</span></li>';
+      return;
+    }
+    list.innerHTML = rows.map((r) =>
+      '<li><div><div>' + escapeHtml(r.name) + '</div></div>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-setup-del="software" data-setup-id="' + escapeHtml(r.id) + '" data-setup-name="' + escapeHtml(r.name) + '">Delete</button></li>'
+    ).join('');
+    list.querySelectorAll('[data-setup-del]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await deleteSetupMaster(btn.getAttribute('data-setup-del'), btn.getAttribute('data-setup-id'), btn.getAttribute('data-setup-name'));
+        renderMaintenanceSoftwareList();
+      });
+    });
+  }
+  async function addHardwareMaster() {
+    if (!isAdminRole()) return;
+    const name = (document.getElementById('maint-hardware-name')?.value || '').trim();
+    const notes = (document.getElementById('maint-hardware-notes')?.value || '').trim();
+    if (!name) { alert('Enter a hardware type.'); return; }
+    try {
+      const { error } = await supabase.from('setup_hardware').insert({
+        name,
+        notes,
+        created_by: currentUserId(),
+      });
+      if (error) throw error;
+      document.getElementById('maint-hardware-name').value = '';
+      document.getElementById('maint-hardware-notes').value = '';
+      await writeAudit({ action: 'hardware_master.create', entityType: 'setup_hardware', entityLabel: name, details: { notes } });
+      await loadHardwareMasters();
+      renderHardwareMasterList();
+      showSuccessToast('Hardware type added successfully');
+    } catch (err) {
+      alert('Could not add hardware type: ' + (err.message || 'unknown error') + '. Apply the Maintenance hardware migration if the table is missing.');
+    }
+  }
+  async function deleteHardwareMaster(id, name) {
+    if (!isAdminRole() || !id) return;
+    const ok = await confirmAction({
+      title: 'Delete hardware type?',
+      message: 'Remove <strong>' + escapeHtml(name || '') + '</strong> from the hardware master? Existing Stage 1 units keep their saved type.',
+      confirmLabel: 'Delete',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      const { error } = await supabase.from('setup_hardware').delete().eq('id', id);
+      if (error) throw error;
+      await loadHardwareMasters();
+      renderHardwareMasterList();
+    } catch (err) {
+      alert('Could not delete hardware type: ' + (err.message || 'unknown error'));
+    }
+  }
+  async function addMaintenanceSoftware() {
+    if (!canCreateImplementation()) return;
+    const input = document.getElementById('maint-software-name');
+    const name = (input?.value || '').trim();
+    if (!name) { alert('Enter a software name.'); return; }
+    try {
+      await insertSetupMaster('software', name);
+      if (input) input.value = '';
+      await loadSetupMasters();
+      renderMaintenanceSoftwareList();
+      renderSetupList('software');
+      showSuccessToast('Software added successfully');
+    } catch (err) {
+      alert('Could not add software: ' + (err.message || 'unknown error'));
+    }
+  }
+  async function renderMaintenanceRoles() {
+    const body = document.getElementById('maint-roles-body');
+    if (!body) return;
+    const accountRoles = [
+      ['super_admin', 'Super Admin', 'Full access, including users, groups, deletes, activate, and deactivate.'],
+      ['admin', 'Admin', 'Create and assign work, manage Setup and Maintenance masters. Cannot approve deletes or change Super Admin protections.'],
+      ['user', 'User', 'Works assigned checklists according to group capabilities.'],
+    ];
+    let profiles = knownProfiles.slice();
+    if (isAdminRole() && supabase) {
+      try {
+        const { data, error } = await supabase.from('profiles').select('user_id, email, role, full_name, is_active').order('email', { ascending: true });
+        if (!error && data) {
+          profiles = data;
+          knownProfiles = data;
+        }
+      } catch (_) {}
+    }
+    const roleCards = accountRoles.map(([key, label, desc]) => {
+      const holders = profiles.filter((p) => normalizeRole(p.role) === key);
+      return '<article class="unit-card"><h3>' + escapeHtml(label) + '</h3><p class="meta">' + escapeHtml(desc) + '</p><p class="meta">'
+        + (holders.length ? holders.map((p) => escapeHtml(p.email || p.full_name || p.user_id)).join(', ') : 'No accounts')
+        + '</p></article>';
+    }).join('');
+    const teamCards = (groups || []).map((g) => {
+      const members = groupMembers.filter((m) => m.groupId === g.id).length;
+      const caps = [
+        g.canCreateImplementation ? 'Create' : '',
+        g.canAssignImplementation ? 'Assign' : '',
+        g.canExecuteChecklist ? 'Execute' : '',
+        g.canSetupUnits ? 'Setup' : '',
+        g.canQaCompliance ? 'QA' : '',
+        g.canMonitorGolive ? 'Go-Live' : '',
+        g.canHdSupport ? 'HD' : '',
+      ].filter(Boolean).join(', ') || 'No stage flags';
+      return '<article class="unit-card"><h3>' + escapeHtml(g.name) + ' <span class="pill">Team role</span></h3>'
+        + '<p class="meta">' + escapeHtml(g.description || '') + '</p>'
+        + '<p class="meta">' + members + ' member(s) · ' + escapeHtml(caps) + '</p></article>';
+    }).join('');
+    let manageHtml = '<p class="meta">Only Super Admin can change account roles or activate/deactivate users. Super Admin accounts cannot be demoted here.</p>';
+    if (isSuperAdmin()) {
+      manageHtml = '<h4 style="margin:0.85rem 0 0.4rem">Change account role</h4><ul class="admin-list users-list" id="maint-roles-users"></ul>';
+    }
+    body.innerHTML = '<h4 style="margin:0 0 0.4rem">Account roles</h4><div class="unit-grid">' + roleCards + '</div>'
+      + '<h4 style="margin:0.85rem 0 0.4rem">Team roles (groups)</h4><div class="unit-grid">' + (teamCards || '<p class="meta">No groups yet.</p>') + '</div>'
+      + manageHtml;
+    if (isSuperAdmin()) await loadUsersAdminList('maint-roles-users');
+  }
+
   // ── Users admin (super_admin) ──
   function openUsersAdmin() {
     if (!isSuperAdmin()) return;
@@ -6915,15 +7188,16 @@
   function closeUsersAdmin() {
     document.getElementById('users-backdrop').hidden = true;
   }
-  async function loadUsersAdminList() {
-    const list = document.getElementById('users-list');
+  async function loadUsersAdminList(listId) {
+    const list = document.getElementById(listId || 'users-list');
     if (!list) return;
     list.innerHTML = '<li><span class="meta">Loading…</span></li>';
     try {
-      if (!isSuperAdmin()) {
-        list.innerHTML = '<li><span class="meta">Only Super Admins can manage users.</span></li>';
+      if (!isAdminRole()) {
+        list.innerHTML = '<li><span class="meta">Only Admin and Super Admin can view users.</span></li>';
         return;
       }
+      const canManage = isSuperAdmin();
       const { data, error } = await supabase
         .from('profiles')
         .select('user_id, email, role, full_name, is_active')
@@ -6942,34 +7216,41 @@
         const roleOpts = ['admin', 'user'].map((r) =>
           '<option value="' + r + '"' + (role === r ? ' selected' : '') + '>' + (r === 'admin' ? 'Admin' : 'User') + '</option>'
         ).join('');
-        const roleControl = role === 'super_admin'
-          ? '<span class="meta">Super Admin</span>'
-          : ('<select data-user-role="' + escapeHtml(p.user_id) + '"' + (isSelf ? ' disabled' : '') + '>' + roleOpts + '</select>');
+        const roleControl = !canManage
+          ? '<span class="meta">' + escapeHtml(roleBadgeLabel(role)) + '</span>'
+          : (role === 'super_admin'
+            ? '<span class="meta">Super Admin</span>'
+            : ('<select data-user-role="' + escapeHtml(p.user_id) + '"' + (isSelf ? ' disabled' : '') + '>' + roleOpts + '</select>'));
+        const activeControl = !canManage
+          ? '<span class="meta">' + (active ? 'Active' : 'Inactive') + '</span>'
+          : ('<label class="active-toggle">' +
+                '<input type="checkbox" data-user-active="' + escapeHtml(p.user_id) + '"' +
+                  (active ? ' checked' : '') + (isSelf ? ' disabled' : '') + ' />' +
+                (active ? 'Active' : 'Inactive') +
+              '</label>');
         return (
           '<li>' +
             '<div><div>' + escapeHtml(p.email || p.user_id) + '</div>' +
             '<div class="meta">' + escapeHtml(p.full_name || '') + (isSelf ? ' · you' : '') + '</div></div>' +
             '<div class="users-actions">' +
               roleControl +
-              '<label class="active-toggle">' +
-                '<input type="checkbox" data-user-active="' + escapeHtml(p.user_id) + '"' +
-                  (active ? ' checked' : '') + (isSelf ? ' disabled' : '') + ' />' +
-                (active ? 'Active' : 'Inactive') +
-              '</label>' +
+              activeControl +
             '</div>' +
           '</li>'
         );
       }).join('');
-      list.querySelectorAll('[data-user-role]').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          updateUserRole(sel.getAttribute('data-user-role'), sel.value);
+      if (canManage) {
+        list.querySelectorAll('[data-user-role]').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            updateUserRole(sel.getAttribute('data-user-role'), sel.value);
+          });
         });
-      });
-      list.querySelectorAll('[data-user-active]').forEach((cb) => {
-        cb.addEventListener('change', () => {
-          updateUserActive(cb.getAttribute('data-user-active'), cb.checked);
+        list.querySelectorAll('[data-user-active]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            updateUserActive(cb.getAttribute('data-user-active'), cb.checked);
+          });
         });
-      });
+      }
     } catch (err) {
       console.error(err);
       list.innerHTML = '<li><span class="meta">Could not load users: ' + escapeHtml(err.message || 'error') + '</span></li>';
@@ -6982,8 +7263,14 @@
       loadUsersAdminList();
       return;
     }
+    if (!isSuperAdmin()) {
+      alert('Only Super Admin can change roles.');
+      return;
+    }
     if (!['admin', 'user'].includes(next)) {
       loadUsersAdminList();
+      loadUsersAdminList('maint-users-list');
+      loadUsersAdminList('maint-roles-users');
       return;
     }
     try {
@@ -6999,15 +7286,23 @@
         });
       });
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
+      await loadUsersAdminList('maint-roles-users');
     } catch (err) {
       alert('Could not update role: ' + (err.message || 'unknown error'));
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
     }
   }
   async function updateUserActive(userId, isActive) {
+    if (!isSuperAdmin()) {
+      alert('Only Super Admin can activate or deactivate accounts.');
+      return;
+    }
     if (userId === currentUserId()) {
       alert('You cannot deactivate your own account.');
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
       return;
     }
     try {
@@ -7023,9 +7318,11 @@
         });
       });
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
     } catch (err) {
       alert('Could not update active status: ' + (err.message || 'unknown error'));
       await loadUsersAdminList();
+      await loadUsersAdminList('maint-users-list');
     }
   }
 
@@ -7054,6 +7351,24 @@
   });
   document.getElementById('setup-software-name')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addSetupFromPanel('software'); }
+  });
+
+  document.getElementById('btn-maintenance')?.addEventListener('click', openMaintenance);
+  document.getElementById('maintenance-close')?.addEventListener('click', closeMaintenance);
+  document.getElementById('maintenance-refresh')?.addEventListener('click', refreshMaintenance);
+  document.getElementById('maintenance-backdrop')?.addEventListener('click', (e) => {
+    if (e.target === document.getElementById('maintenance-backdrop')) closeMaintenance();
+  });
+  document.querySelectorAll('#maintenance-tabs button').forEach((b) => {
+    b.addEventListener('click', () => switchMaintenanceTab(b.getAttribute('data-maint-tab')));
+  });
+  document.getElementById('maint-hardware-add')?.addEventListener('click', addHardwareMaster);
+  document.getElementById('maint-software-add')?.addEventListener('click', addMaintenanceSoftware);
+  document.getElementById('maint-hardware-name')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addHardwareMaster(); }
+  });
+  document.getElementById('maint-software-name')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addMaintenanceSoftware(); }
   });
 
   document.getElementById('btn-users')?.addEventListener('click', openUsersAdmin);
@@ -10177,7 +10492,7 @@
 
   function unitFormHtml(unit) {
     const u = unit || {};
-    const typeOpts = UNIT_TYPES.map((t) => '<option value="' + escapeHtml(t) + '"' + ((u.unit_type || '') === t ? ' selected' : '') + '>' + escapeHtml(t) + '</option>').join('');
+    const typeOpts = unitTypeChoices(u.unit_type).map((t) => '<option value="' + escapeHtml(t) + '"' + ((u.unit_type || '') === t ? ' selected' : '') + '>' + escapeHtml(t) + '</option>').join('');
     return '<form id="unit-form" class="stage-form">'
       + '<div class="form-group"><label for="unit-kind">Kind</label><select id="unit-kind"><option value="hardware"' + ((u.kind || 'hardware') === 'hardware' ? ' selected' : '') + '>Hardware</option><option value="software"' + (u.kind === 'software' ? ' selected' : '') + '>Software</option></select></div>'
       + '<div class="form-group"><label for="unit-type">Unit type</label><select id="unit-type">' + typeOpts + '</select></div>'
