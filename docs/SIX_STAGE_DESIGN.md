@@ -100,6 +100,20 @@ Admin and Super Admin get a Maintenance area with Hardware, Software, Users, and
 
 The hardware master migration is `supabase/migrations/20261225153000_maintenance_hardware_master.sql` and is not applied by this change.
 
+## Add Ons and assignee display names
+
+The Implementation Instruction form includes **Add Ons (for HQ please provide client email address)**. That value is stored in `implementation_instructions.add_ons`.
+
+Assignee chips show a person's name or email. Roles that cannot read other users' profiles resolve those labels through `assignee_display_names()`, which returns only `user_id`, `full_name`, and `email` for assignments on implementations the caller can already view. Profile SELECT stays limited; gender, birthday, and other private profile fields are not exposed.
+
+The SQL for both is `supabase/migrations/20261225170000_instruction_addons_assignee_names.sql` and is not applied by this change.
+
 ## Until the migration is applied
 
 The rebuilt page still runs against the current live schema. New stage tables that are missing show an empty state and a note that the SQL migration must be applied. Existing sign-in, remarks, assign, audit, setup, groups, users, and pending approval keep using the current tables.
+
+Until `20261225170000_instruction_addons_assignee_names.sql` is applied:
+
+- The Add Ons field is visible, but saving a non-empty Add Ons value needs the new column.
+- A signed-in user can still see their own name or email on an assignee chip.
+- Names for other assignees, for roles that cannot read other profiles, need `assignee_display_names()`.

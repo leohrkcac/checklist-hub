@@ -2591,7 +2591,7 @@
     <section class="module-panel" id="module-instructions" hidden aria-labelledby="instructions-title">
       <div id="instructions-modal">
         <h3 id="instructions-title">Implementation Instructions</h3>
-        <p class="workflow-hint">Stage 4 — Sales Travel Order / Client Itinerary, including delivery and implementation schedule. Checklists can link to an instruction. Helpdesk assigns; Implementation Team executes.</p>
+        <p class="workflow-hint">Stage 4 — Sales Team creates the Implementation Instruction, including the delivery and implementation schedule. Checklists can link to an instruction. Implementation Team executes.</p>
         <div class="admin-tabs" role="tablist" id="instructions-tabs">
           <button type="button" class="active" data-instr-tab="list">List</button>
           <button type="button" data-instr-tab="form" id="instr-tab-form">New / Edit</button>
@@ -2997,6 +2997,8 @@
   let remarkAttachmentsAvailable = true;
   /** @type {{ user_id: string, email: string, role: string, is_active?: boolean, full_name?: string }[]} */
   let assignableProfiles = [];
+  /** Display-only names for assignees the signed-in user can already see. */
+  let assigneeDisplayNames = [];
   /** @type {{ companies: {id:string,name:string}[], clients: {id:string,name:string,company_id?:string|null}[], software: {id:string,name:string}[], branches: {id:string,name:string,client_id?:string|null}[] }} */
   let setupMasters = { companies: [], clients: [], software: [], branches: [] };
   let hardwareMasters = [];
@@ -3908,6 +3910,7 @@
     state.tasks = (taskRes.data || []).map(mapTaskFromDb);
 
     await fetchProjectAssignees();
+    await fetchAssigneeDisplayNames();
     await fetchTaskRemarks();
 
     // Pure Users (no stage caps) only see assigned checklists
@@ -4096,13 +4099,59 @@
     return name ? (name + ' <' + email + '>') : email;
   }
 
+  function rememberAssigneeDisplayName(row) {
+    if (!row || !row.user_id) return;
+    const next = {
+      user_id: row.user_id,
+      full_name: (row.full_name || '').trim(),
+      email: row.email || '',
+    };
+    const idx = assigneeDisplayNames.findIndex((p) => p.user_id === next.user_id);
+    if (idx >= 0) assigneeDisplayNames[idx] = { ...assigneeDisplayNames[idx], ...next };
+    else assigneeDisplayNames.push(next);
+  }
+
+  function seedOwnAssigneeDisplayName() {
+    const uid = currentUserId();
+    if (!uid) return;
+    rememberAssigneeDisplayName({
+      user_id: uid,
+      full_name: myFullName || '',
+      email: session?.user?.email || '',
+    });
+  }
+
+  async function fetchAssigneeDisplayNames() {
+    seedOwnAssigneeDisplayName();
+    if (!supabase || !session?.user) return;
+    try {
+      const { data, error } = await supabase.rpc('assignee_display_names');
+      if (error) throw error;
+      (data || []).forEach((row) => rememberAssigneeDisplayName(row));
+    } catch (err) {
+      // RPC missing until 20261225170000_instruction_addons_assignee_names.sql is applied.
+      console.warn('fetch assignee display names failed (run instruction_addons_assignee_names migration if missing):', err);
+    }
+  }
+
+  function assigneeProfileForChip(userId) {
+    const maps = [assignableProfiles, knownProfiles, assigneeDisplayNames];
+    for (let i = 0; i < maps.length; i += 1) {
+      const found = (maps[i] || []).find((p) => p.user_id === userId);
+      if (found && ((found.full_name || '').trim() || found.email)) return found;
+    }
+    const uid = currentUserId();
+    if (uid && userId === uid) {
+      return { user_id: uid, full_name: myFullName || '', email: session?.user?.email || '' };
+    }
+    return null;
+  }
+
   function assigneeChipsHtml(projectId) {
     const rows = assigneesForProject(projectId);
     if (!rows.length) return '<span class="meta" style="font-size:0.72rem;color:var(--text-dim)">No users assigned</span>';
-    const byId = {};
-    assignableProfiles.concat(knownProfiles).forEach((p) => { byId[p.user_id] = p; });
     return '<div class="assignee-chips">' + rows.map((a) => {
-      const p = byId[a.userId];
+      const p = assigneeProfileForChip(a.userId);
       const label = p ? ((p.full_name || '').trim() || p.email || a.userId) : a.userId.slice(0, 8);
       return '<span class="assignee-chip" title="' + escapeHtml(p?.email || a.userId) + '">' + escapeHtml(label) + '</span>';
     }).join('') + '</div>';
@@ -5587,6 +5636,7 @@
       collection_designation: row.collection_designation || '', collection_receipt_notes: row.collection_receipt_notes || '',
       sales_representative: row.sales_representative || '', date_request: row.date_request || '',
       implementer_representative: row.implementer_representative || '', implementation_coordinator: row.implementation_coordinator || '',
+      add_ons: row.add_ons || '',
     };
   }
   function instructionToDb(ins) {
@@ -5607,6 +5657,7 @@
       collection_designation: ins.collection_designation || '', collection_receipt_notes: ins.collection_receipt_notes || '',
       sales_representative: ins.sales_representative || '', date_request: ins.date_request || '',
       implementer_representative: ins.implementer_representative || '', implementation_coordinator: ins.implementation_coordinator || '',
+      add_ons: ins.add_ons || '',
       updated_at: new Date().toISOString(),
     };
   }
@@ -5641,6 +5692,7 @@
       payment_collection_type: '', collectibles_amount: '', collection_contact_person: '',
       collection_contact_number: '', collection_designation: '', collection_receipt_notes: '',
       sales_representative: '', date_request: '', implementer_representative: '', implementation_coordinator: '',
+      add_ons: '',
     };
   }
   function instructionFormHtml(i) {
@@ -5707,6 +5759,8 @@
         ${checkGridHtml('instr_hardware_setup', INSTR_HW_SETUP, i.hardware_setup)}
         <div class="form-group"><label for="instr-hw-model">HARDWARE model and brand</label>
           <textarea id="instr-hw-model" maxlength="500" rows="2">${escapeHtml(i.hardware_model_brand)}</textarea></div>
+        <div class="form-group"><label for="instr-add-ons">Add Ons (for HQ please provide client email address)</label>
+          <textarea id="instr-add-ons" maxlength="500" rows="2">${escapeHtml(i.add_ons || '')}</textarea></div>
       </div>
       <div class="instr-section">
         <h4>MALL HOOKUP</h4>
@@ -5784,6 +5838,7 @@
       software_type: joinCsvFlags(readChecked('instr_software_type')),
       hardware_setup: joinCsvFlags(readChecked('instr_hardware_setup')),
       hardware_model_brand: (document.getElementById('instr-hw-model')?.value || '').trim(),
+      add_ons: (document.getElementById('instr-add-ons')?.value || '').trim(),
       mall_hookup: joinCsvFlags(readChecked('instr_mall_hookup')),
       hookup_connection_type: (document.getElementById('instr-hookup-conn')?.value || '').trim(),
       networking_cabling: joinCsvFlags(readChecked('instr_networking')),
@@ -5955,17 +6010,30 @@
     try {
       await runSync('Saving instruction…', async () => {
         const row = instructionToDb(payload);
+        const missingAddOnsColumn = (err) => /add_ons|schema cache|column/i.test((err && err.message) || '');
+        const saveInstructionRow = async (dbRow) => {
+          if (payload.id) {
+            return supabase.from('implementation_instructions').update(dbRow).eq('id', payload.id).select().single();
+          }
+          dbRow.created_by = currentUserId();
+          return supabase.from('implementation_instructions').insert(dbRow).select().single();
+        };
+        let { data, error } = await saveInstructionRow(row);
+        if (error && missingAddOnsColumn(error)) {
+          if ((payload.add_ons || '').trim()) {
+            throw new Error('Add Ons cannot be saved until the instruction Add Ons column is applied.');
+          }
+          const fallback = { ...row };
+          delete fallback.add_ons;
+          ({ data, error } = await saveInstructionRow(fallback));
+        }
+        if (error) throw error;
+        const mapped = mapInstructionFromDb(data);
         if (payload.id) {
-          const { data, error } = await supabase.from('implementation_instructions').update(row).eq('id', payload.id).select().single();
-          if (error) throw error;
-          const mapped = mapInstructionFromDb(data);
           const idx = instructions.findIndex((x) => x.id === mapped.id);
           if (idx >= 0) instructions[idx] = mapped; else instructions.unshift(mapped);
         } else {
-          row.created_by = currentUserId();
-          const { data, error } = await supabase.from('implementation_instructions').insert(row).select().single();
-          if (error) throw error;
-          instructions.unshift(mapInstructionFromDb(data));
+          instructions.unshift(mapped);
         }
         await writeAudit({
           action: payload.id ? 'instruction.update' : 'instruction.create',
@@ -9912,6 +9980,7 @@
       }).eq('user_id', uid);
       if (error) throw error;
       myFullName = fullName;
+      seedOwnAssigneeDisplayName();
       updateHeaderFullName();
       await writeAudit({
         action: 'profile.update',
@@ -9922,6 +9991,7 @@
       });
       setSync('ok', 'Profile saved.');
       closeProfileModal();
+      try { render(); } catch (_) {}
     } catch (err) {
       console.error(err);
       setSync('error', 'Could not save profile: ' + (err.message || 'error') +
